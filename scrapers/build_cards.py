@@ -262,6 +262,7 @@ def main():
             "away_record": recs2.get(g["away"].lower()), "home_record": recs2.get(g["home"].lower()),
             "away_tracked": g["away"].lower() in tracked, "home_tracked": g["home"].lower() in tracked,
             "division": division_of(g["away"]) or division_of(g["home"]),
+            "divisions": sorted({d for d in (division_of(g["away"]), division_of(g["home"])) if d}),
             "time": local.strftime("%-I:%M%p"), "date": local.strftime("%b %-d"),
             "iso": local.strftime("%Y-%m-%d"), "date_short": local.strftime("%-m/%-d"), "location": g["loc"],
         })

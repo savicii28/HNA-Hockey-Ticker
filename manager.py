@@ -760,9 +760,15 @@ class HnaHockeyTickerPlugin(BasePlugin):
                 continue
             if str(c.get("iso", "")) != today:
                 continue
-            div = c.get("division")
-            if div:
-                divs.add(str(div).upper())
+            card_divs = c.get("divisions")
+            if card_divs:
+                for d in card_divs:
+                    if d:
+                        divs.add(str(d).upper())
+            else:
+                div = c.get("division")
+                if div:
+                    divs.add(str(div).upper())
         return divs
 
     def _leaders_shown_divisions(self) -> List[Dict[str, Any]]:
@@ -1160,9 +1166,15 @@ class HnaHockeyTickerPlugin(BasePlugin):
                 continue
             if str(c.get("iso", "")) != today:
                 continue
-            div = c.get("division")
-            if div:
-                divs.add(str(div).upper())
+            card_divs = c.get("divisions")
+            if card_divs:
+                for d in card_divs:
+                    if d:
+                        divs.add(str(d).upper())
+            else:
+                div = c.get("division")
+                if div:
+                    divs.add(str(div).upper())
         return divs
 
     def _goalies_shown_divisions(self) -> List[Dict[str, Any]]:
@@ -1627,9 +1639,15 @@ class HnaHockeyTickerPlugin(BasePlugin):
                 continue
             if str(c.get("iso", "")) != today:
                 continue
-            div = c.get("division")
-            if div:
-                divs.add(str(div).upper())
+            card_divs = c.get("divisions")
+            if card_divs:
+                for d in card_divs:
+                    if d:
+                        divs.add(str(d).upper())
+            else:
+                div = c.get("division")
+                if div:
+                    divs.add(str(div).upper())
         return divs
 
     def _standings_shown_cards(self, mode=None):
