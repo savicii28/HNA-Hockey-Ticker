@@ -1,0 +1,5 @@
+# HNA Hockey Ticker data feed — run Monday-Friday during the business day
+# Adjust paths below to wherever you put the scrapers/ folder.
+7 11 * * 1-5  /path/to/scrapers/run_cards.sh
+37 11 * * 1-5 /usr/bin/python3 /path/to/scrapers/build_leaders.py >> /path/to/scrapers/cron_leaders.log 2>&1
+43 11 * * 1-5 /usr/bin/python3 /path/to/scrapers/build_goalies.py >> /path/to/scrapers/cron_goalies.log 2>&1

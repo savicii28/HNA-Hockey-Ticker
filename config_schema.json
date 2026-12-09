@@ -1,0 +1,977 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "type": "object",
+ "properties": {
+  "cards_enabled": {
+   "type": "boolean",
+   "default": true,
+   "description": "Show the HNA cards in the display rotation"
+  },
+  "cards_data_file": {
+   "type": "string",
+   "default": "/home/stevesavan/hna-feed/cards.json",
+   "description": "Game list written hourly by build_cards.py"
+  },
+  "cards_logo_dir": {
+   "type": "string",
+   "default": "/home/stevesavan/hna-logos",
+   "description": "Folder of team logo PNGs"
+  },
+  "cards_item_gap": {
+   "type": "integer",
+   "default": 40,
+   "minimum": 0,
+   "maximum": 200,
+   "description": "Blank pixels between cards"
+  },
+  "cards_element_gap": {
+   "type": "integer",
+   "default": 16,
+   "minimum": 0,
+   "maximum": 200,
+   "description": "Extra blank pixels after each card"
+  },
+  "cards_show_records": {
+   "type": "boolean",
+   "default": true,
+   "description": "Show each team's record (W-L-T) under its logo. Logos shrink to make room."
+  },
+  "cards_frame_hold": {
+   "type": "integer",
+   "default": 2,
+   "minimum": 1,
+   "maximum": 10,
+   "description": "Scroll speed: screen refreshes each frame is held for (higher is slower)."
+  },
+  "cards_pixels_per_frame": {
+   "type": "number",
+   "default": 1,
+   "minimum": 0.1,
+   "maximum": 5,
+   "description": "Pixels the strip moves per effective frame. Fractional values (e.g. 1.5) are supported for finer speed control. Higher is faster."
+  },
+  "cards_show_recent": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Recent",
+   "description": "Show completed games (and games waiting on a score)."
+  },
+  "cards_show_upcoming": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Upcoming",
+   "description": "Show future games."
+  },
+  "cards_show_opponent_records": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Opponent Records",
+   "description": "Also show records for opponents that aren't one of your tracked teams."
+  },
+  "cards_show_other_today": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Other Games: Today",
+   "description": "Show untracked teams' games happening today."
+  },
+  "cards_show_other_yesterday": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Other Games: Yesterday",
+   "description": "Show untracked teams' results from yesterday."
+  },
+  "cards_show_team_mighty-drunks": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Mighty Drunks",
+   "description": "Show other-games involving Mighty Drunks."
+  },
+  "cards_show_team_meatballs": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Meatballs",
+   "description": "Show other-games involving Meatballs."
+  },
+  "cards_show_team_chiefs": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Chiefs",
+   "description": "Show other-games involving Chiefs."
+  },
+  "cards_show_team_lumberjacks": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Lumberjacks",
+   "description": "Show other-games involving Lumberjacks."
+  },
+  "cards_show_team_jackhawks": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Jackhawks",
+   "description": "Show other-games involving Jackhawks."
+  },
+  "cards_show_team_n-pizza": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show N. Pizza",
+   "description": "Show other-games involving N. Pizza."
+  },
+  "cards_show_team_fireblades": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Fireblades",
+   "description": "Show other-games involving Fireblades."
+  },
+  "cards_show_team_cruisers": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Cruisers",
+   "description": "Show other-games involving Cruisers."
+  },
+  "cards_show_team_hatricks": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Hatricks",
+   "description": "Show other-games involving Hatricks."
+  },
+  "cards_show_team_styx": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Styx",
+   "description": "Show other-games involving Styx."
+  },
+  "cards_show_team_glaciers": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Glaciers",
+   "description": "Show other-games involving Glaciers."
+  },
+  "cards_show_team_kraken": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Kraken",
+   "description": "Show other-games involving Kraken."
+  },
+  "cards_show_team_ice-dogs": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Ice Dogs",
+   "description": "Show other-games involving Ice Dogs."
+  },
+  "cards_show_team_shamrocks": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Shamrocks",
+   "description": "Show other-games involving Shamrocks."
+  },
+  "cards_show_team_pond-scum": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Pond Scum",
+   "description": "Show other-games involving Pond Scum."
+  },
+  "cards_show_team_rebels": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Rebels",
+   "description": "Show other-games involving Rebels."
+  },
+  "cards_show_team_martians": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Martians",
+   "description": "Show other-games involving Martians."
+  },
+  "cards_show_team_piranhas-1": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Piranhas 1",
+   "description": "Show other-games involving Piranhas 1."
+  },
+  "cards_show_team_grizzlies": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Grizzlies",
+   "description": "Show other-games involving Grizzlies."
+  },
+  "cards_show_team_hatricks-2": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Hatricks 2",
+   "description": "Show other-games involving Hatricks 2."
+  },
+  "cards_show_team_blast": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Blast",
+   "description": "Show other-games involving Blast."
+  },
+  "cards_show_team_stampede": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Stampede",
+   "description": "Show other-games involving Stampede."
+  },
+  "cards_show_team_renegades": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Renegades",
+   "description": "Show other-games involving Renegades."
+  },
+  "cards_show_team_berea-bombers": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Berea Bombers",
+   "description": "Show other-games involving Berea Bombers."
+  },
+  "cards_show_team_hazard": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Hazard",
+   "description": "Show other-games involving Hazard."
+  },
+  "cards_show_team_hurricanes": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Hurricanes",
+   "description": "Show other-games involving Hurricanes."
+  },
+  "cards_show_team_piranhas-2": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Piranhas 2",
+   "description": "Show other-games involving Piranhas 2."
+  },
+  "cards_show_team_cuyahoga-county-club-hockey": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Cuyahoga County Club Hockey",
+   "description": "Show other-games involving Cuyahoga County Club Hockey."
+  },
+  "cards_show_team_jabs": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Jabs",
+   "description": "Show other-games involving Jabs."
+  },
+  "cards_show_team_crusaders": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Crusaders",
+   "description": "Show other-games involving Crusaders."
+  },
+  "cards_show_team_pucking-platypus": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Pucking Platypus",
+   "description": "Show other-games involving Pucking Platypus."
+  },
+  "cards_show_team_buzzards": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Buzzards",
+   "description": "Show other-games involving Buzzards."
+  },
+  "cards_show_team_jets": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Jets",
+   "description": "Show other-games involving Jets."
+  },
+  "cards_show_team_fighting-walleye": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Fighting Walleye",
+   "description": "Show other-games involving Fighting Walleye."
+  },
+  "cards_show_team_piranhas-3": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Piranhas 3",
+   "description": "Show other-games involving Piranhas 3."
+  },
+  "cards_show_team_wolves": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Wolves",
+   "description": "Show other-games involving Wolves."
+  },
+  "cards_show_team_trash-pandas": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Trash Pandas",
+   "description": "Show other-games involving Trash Pandas."
+  },
+  "cards_show_team_spiders": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Spiders",
+   "description": "Show other-games involving Spiders."
+  },
+  "cards_show_team_alers": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Alers",
+   "description": "Show other-games involving Alers."
+  },
+  "cards_show_team_bombers": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Bombers",
+   "description": "Show other-games involving Bombers."
+  },
+  "cards_show_team_mad-hatters": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Mad Hatters",
+   "description": "Show other-games involving Mad Hatters."
+  },
+  "cards_show_team_shoremen": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Shoremen",
+   "description": "Show other-games involving Shoremen."
+  },
+  "cards_show_team_crooked-river-otters": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Crooked River Otters",
+   "description": "Show other-games involving Crooked River Otters."
+  },
+  "cards_show_team_storm": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Storm",
+   "description": "Show other-games involving Storm."
+  },
+  "cards_show_team_snow-dragons": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Snow Dragons",
+   "description": "Show other-games involving Snow Dragons."
+  },
+  "cards_show_team_lake-effect": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Lake Effect",
+   "description": "Show other-games involving Lake Effect."
+  },
+  "cards_show_team_mistakes-on-the-lake": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Mistakes on the Lake",
+   "description": "Show other-games involving Mistakes on the Lake."
+  },
+  "cards_show_team_honkers": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Honkers",
+   "description": "Show other-games involving Honkers."
+  },
+  "leaders_enabled": {
+   "type": "boolean",
+   "default": true,
+   "description": "Show the leaders strip in the display rotation"
+  },
+  "leaders_count": {
+   "type": "integer",
+   "default": 5,
+   "minimum": 1,
+   "maximum": 10,
+   "title": "Players To Show",
+   "description": "How many players to list, from the top."
+  },
+  "leaders_show_as_of": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show As-Of Date",
+   "description": "End the strip with the date the numbers were last updated."
+  },
+  "leaders_data_file": {
+   "type": "string",
+   "default": "/home/stevesavan/hna-feed/leaders.json",
+   "description": "File holding the leaders list"
+  },
+  "leaders_logo_dir": {
+   "type": "string",
+   "default": "/home/stevesavan/hna-logos",
+   "description": "Folder of team logo PNGs"
+  },
+  "leaders_frame_hold": {
+   "type": "integer",
+   "default": 2,
+   "minimum": 1,
+   "maximum": 10,
+   "description": "Scroll speed: screen refreshes each frame is held (higher is slower)."
+  },
+  "leaders_pixels_per_frame": {
+   "type": "number",
+   "default": 1,
+   "minimum": 0.1,
+   "maximum": 5,
+   "description": "Pixels the strip moves per effective frame. Fractional values (e.g. 1.5) are supported for finer speed control. Higher is faster."
+  },
+  "leaders_item_gap": {
+   "type": "integer",
+   "default": 40,
+   "minimum": 0,
+   "maximum": 200,
+   "description": "Blank pixels between players"
+  },
+  "leaders_element_gap": {
+   "type": "integer",
+   "default": 16,
+   "minimum": 0,
+   "maximum": 200,
+   "description": "Extra blank pixels after each entry"
+  },
+  "leaders_show_extra_stats": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show GP and PPG",
+   "description": "Add games played and points per game to each player's stats line."
+  },
+  "leaders_only_divisions_playing_today": {
+   "type": "boolean",
+   "default": false,
+   "title": "Only Show Divisions Playing Today",
+   "description": "Hide a division's leaders unless it has a game on today's schedule."
+  },
+  "leaders_schedule_file": {
+   "type": "string",
+   "default": "/home/stevesavan/hna-feed/cards.json",
+   "title": "Schedule File",
+   "description": "File holding the game schedule used to determine which divisions play today."
+  },
+  "leaders_show_1": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Division 1",
+   "description": "Show Division 1's top scorers."
+  },
+  "leaders_show_2a": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Division 2A",
+   "description": "Show Division 2A's top scorers."
+  },
+  "leaders_show_3a": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Division 3A",
+   "description": "Show Division 3A's top scorers."
+  },
+  "leaders_show_3b": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Division 3B",
+   "description": "Show Division 3B's top scorers."
+  },
+  "leaders_show_4a": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Division 4A",
+   "description": "Show Division 4A's top scorers."
+  },
+  "leaders_show_4b": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Division 4B",
+   "description": "Show Division 4B's top scorers."
+  },
+  "leaders_show_5a": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Division 5A",
+   "description": "Show Division 5A's top scorers."
+  },
+  "leaders_show_5b": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Division 5B",
+   "description": "Show Division 5B's top scorers."
+  },
+  "standings_enabled": {
+   "type": "boolean",
+   "default": true,
+   "description": "Show the standings in the display rotation"
+  },
+  "standings_data_file": {
+   "type": "string",
+   "default": "/home/stevesavan/hna-feed/standings.json",
+   "description": "Standings file"
+  },
+  "standings_logo_dir": {
+   "type": "string",
+   "default": "/home/stevesavan/hna-logos",
+   "description": "Folder of team logo PNGs"
+  },
+  "standings_show_1": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Division 1",
+   "description": "Include Division 1."
+  },
+  "standings_show_2a": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Division 2A",
+   "description": "Include Division 2A."
+  },
+  "standings_show_3a": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Division 3A",
+   "description": "Include Division 3A."
+  },
+  "standings_show_3b": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Division 3B",
+   "description": "Include Division 3B."
+  },
+  "standings_show_4a": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Division 4A",
+   "description": "Include Division 4A."
+  },
+  "standings_show_4b": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Division 4B",
+   "description": "Include Division 4B."
+  },
+  "standings_show_5a": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Division 5A",
+   "description": "Include Division 5A."
+  },
+  "standings_show_5b": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Division 5B",
+   "description": "Include Division 5B."
+  },
+  "standings_only_divisions_playing_today": {
+   "type": "boolean",
+   "default": false,
+   "title": "Only Show Divisions Playing Today",
+   "description": "Hide a division's standings unless it has a game on today's schedule."
+  },
+  "standings_schedule_file": {
+   "type": "string",
+   "default": "/home/stevesavan/hna-feed/cards.json",
+   "title": "Schedule File",
+   "description": "File holding the game schedule used to determine which divisions play today."
+  },
+  "standings_show_as_of": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show As-Of",
+   "description": "End the strip with an AS OF card."
+  },
+  "standings_body_font": {
+   "type": "string",
+   "default": "8x13.bdf",
+   "description": "Font for team names and records"
+  },
+  "standings_rank_font": {
+   "type": "string",
+   "default": "texgyre-27.bdf",
+   "description": "Font for rank numbers and division names"
+  },
+  "standings_item_gap": {
+   "type": "integer",
+   "default": 24,
+   "minimum": 0,
+   "maximum": 200,
+   "description": "Blank pixels between cards"
+  },
+  "standings_element_gap": {
+   "type": "integer",
+   "default": 12,
+   "minimum": 0,
+   "maximum": 200,
+   "description": "Extra blank pixels after each card"
+  },
+  "standings_frame_hold": {
+   "type": "integer",
+   "default": 2,
+   "minimum": 1,
+   "maximum": 10,
+   "description": "Scroll speed: higher is slower."
+  },
+  "standings_pixels_per_frame": {
+   "type": "number",
+   "default": 1,
+   "minimum": 0.1,
+   "maximum": 5,
+   "description": "Pixels the strip moves per effective frame. Fractional values (e.g. 1.5) are supported for finer speed control. Higher is faster."
+  },
+  "teamleaders_enabled": {
+   "type": "boolean",
+   "default": true,
+   "description": "Show the team leaders strip in the display rotation"
+  },
+  "teamleaders_count": {
+   "type": "integer",
+   "default": 5,
+   "minimum": 1,
+   "maximum": 10,
+   "title": "Players To Show",
+   "description": "How many players to list, from the top, per team."
+  },
+  "teamleaders_show_as_of": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show As-Of Date",
+   "description": "End the strip with the date the numbers were last updated."
+  },
+  "teamleaders_data_file": {
+   "type": "string",
+   "default": "/home/stevesavan/hna-feed/team-leaders.json",
+   "description": "File holding the per-team leaders list"
+  },
+  "teamleaders_logo_dir": {
+   "type": "string",
+   "default": "/home/stevesavan/hna-logos",
+   "description": "Folder of team logo PNGs"
+  },
+  "teamleaders_frame_hold": {
+   "type": "integer",
+   "default": 2,
+   "minimum": 1,
+   "maximum": 10,
+   "description": "Scroll speed: screen refreshes each frame is held (higher is slower)."
+  },
+  "teamleaders_pixels_per_frame": {
+   "type": "number",
+   "default": 1,
+   "minimum": 0.1,
+   "maximum": 5,
+   "description": "Pixels the strip moves per effective frame. Fractional values (e.g. 1.5) are supported for finer speed control. Higher is faster."
+  },
+  "teamleaders_item_gap": {
+   "type": "integer",
+   "default": 40,
+   "minimum": 0,
+   "maximum": 200,
+   "description": "Blank pixels between players"
+  },
+  "teamleaders_element_gap": {
+   "type": "integer",
+   "default": 16,
+   "minimum": 0,
+   "maximum": 200,
+   "description": "Extra blank pixels after each entry"
+  },
+  "teamleaders_show_extra_stats": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show GP and PPG",
+   "description": "Add games played and points per game to each player's stats line."
+  },
+  "teamleaders_only_teams_playing_today": {
+   "type": "boolean",
+   "default": false,
+   "title": "Only Show Teams Playing Today",
+   "description": "Hide a team's leaders unless they have a game on today's schedule."
+  },
+  "teamleaders_schedule_file": {
+   "type": "string",
+   "default": "/home/stevesavan/hna-feed/cards.json",
+   "title": "Schedule File",
+   "description": "File holding the game schedule used to determine which teams play today."
+  },
+  "teamleaders_show_team_mighty-drunks": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Mighty Drunks",
+   "description": "Show Mighty Drunks's leaders."
+  },
+  "teamleaders_show_team_meatballs": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Meatballs",
+   "description": "Show Meatballs's leaders."
+  },
+  "teamleaders_show_team_chiefs": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Chiefs",
+   "description": "Show Chiefs's leaders."
+  },
+  "teamleaders_show_team_lumberjacks": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Lumberjacks",
+   "description": "Show Lumberjacks's leaders."
+  },
+  "teamleaders_show_team_jackhawks": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Jackhawks",
+   "description": "Show Jackhawks's leaders."
+  },
+  "teamleaders_show_team_n-pizza": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show N. Pizza",
+   "description": "Show N. Pizza's leaders."
+  },
+  "teamleaders_show_team_fireblades": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Fireblades",
+   "description": "Show Fireblades's leaders."
+  },
+  "teamleaders_show_team_cruisers": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Cruisers",
+   "description": "Show Cruisers's leaders."
+  },
+  "teamleaders_show_team_hatricks": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Hatricks",
+   "description": "Show Hatricks's leaders."
+  },
+  "teamleaders_show_team_styx": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Styx",
+   "description": "Show Styx's leaders."
+  },
+  "teamleaders_show_team_glaciers": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Glaciers",
+   "description": "Show Glaciers's leaders."
+  },
+  "teamleaders_show_team_kraken": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Kraken",
+   "description": "Show Kraken's leaders."
+  },
+  "teamleaders_show_team_ice-dogs": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Ice Dogs",
+   "description": "Show Ice Dogs's leaders."
+  },
+  "teamleaders_show_team_shamrocks": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Shamrocks",
+   "description": "Show Shamrocks's leaders."
+  },
+  "teamleaders_show_team_pond-scum": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Pond Scum",
+   "description": "Show Pond Scum's leaders."
+  },
+  "teamleaders_show_team_rebels": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Rebels",
+   "description": "Show Rebels's leaders."
+  },
+  "teamleaders_show_team_martians": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Martians",
+   "description": "Show Martians's leaders."
+  },
+  "teamleaders_show_team_piranhas-1": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Piranhas 1",
+   "description": "Show Piranhas 1's leaders."
+  },
+  "teamleaders_show_team_grizzlies": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Grizzlies",
+   "description": "Show Grizzlies's leaders."
+  },
+  "teamleaders_show_team_hatricks-2": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Hatricks 2",
+   "description": "Show Hatricks 2's leaders."
+  },
+  "teamleaders_show_team_blast": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Blast",
+   "description": "Show Blast's leaders."
+  },
+  "teamleaders_show_team_stampede": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Stampede",
+   "description": "Show Stampede's leaders."
+  },
+  "teamleaders_show_team_renegades": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Renegades",
+   "description": "Show Renegades's leaders."
+  },
+  "teamleaders_show_team_berea-bombers": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Berea Bombers",
+   "description": "Show Berea Bombers's leaders."
+  },
+  "teamleaders_show_team_hazard": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Hazard",
+   "description": "Show Hazard's leaders."
+  },
+  "teamleaders_show_team_hurricanes": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Hurricanes",
+   "description": "Show Hurricanes's leaders."
+  },
+  "teamleaders_show_team_piranhas-2": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Piranhas 2",
+   "description": "Show Piranhas 2's leaders."
+  },
+  "teamleaders_show_team_cuyahoga-county-club-hockey": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Cuyahoga County Club Hockey",
+   "description": "Show Cuyahoga County Club Hockey's leaders."
+  },
+  "teamleaders_show_team_jabs": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Jabs",
+   "description": "Show Jabs's leaders."
+  },
+  "teamleaders_show_team_crusaders": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Crusaders",
+   "description": "Show Crusaders's leaders."
+  },
+  "teamleaders_show_team_pucking-platypus": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Pucking Platypus",
+   "description": "Show Pucking Platypus's leaders."
+  },
+  "teamleaders_show_team_buzzards": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Buzzards",
+   "description": "Show Buzzards's leaders."
+  },
+  "teamleaders_show_team_jets": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Jets",
+   "description": "Show Jets's leaders."
+  },
+  "teamleaders_show_team_fighting-walleye": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Fighting Walleye",
+   "description": "Show Fighting Walleye's leaders."
+  },
+  "teamleaders_show_team_piranhas-3": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Piranhas 3",
+   "description": "Show Piranhas 3's leaders."
+  },
+  "teamleaders_show_team_wolves": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Wolves",
+   "description": "Show Wolves's leaders."
+  },
+  "teamleaders_show_team_trash-pandas": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Trash Pandas",
+   "description": "Show Trash Pandas's leaders."
+  },
+  "teamleaders_show_team_spiders": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Spiders",
+   "description": "Show Spiders's leaders."
+  },
+  "teamleaders_show_team_alers": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Alers",
+   "description": "Show Alers's leaders."
+  },
+  "teamleaders_show_team_bombers": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Bombers",
+   "description": "Show Bombers's leaders."
+  },
+  "teamleaders_show_team_mad-hatters": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Mad Hatters",
+   "description": "Show Mad Hatters's leaders."
+  },
+  "teamleaders_show_team_shoremen": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Shoremen",
+   "description": "Show Shoremen's leaders."
+  },
+  "teamleaders_show_team_crooked-river-otters": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Crooked River Otters",
+   "description": "Show Crooked River Otters's leaders."
+  },
+  "teamleaders_show_team_storm": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Storm",
+   "description": "Show Storm's leaders."
+  },
+  "teamleaders_show_team_snow-dragons": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Snow Dragons",
+   "description": "Show Snow Dragons's leaders."
+  },
+  "teamleaders_show_team_lake-effect": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Lake Effect",
+   "description": "Show Lake Effect's leaders."
+  },
+  "teamleaders_show_team_mistakes-on-the-lake": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Mistakes on the Lake",
+   "description": "Show Mistakes on the Lake's leaders."
+  },
+  "teamleaders_show_team_honkers": {
+   "type": "boolean",
+   "default": true,
+   "title": "Show Honkers",
+   "description": "Show Honkers's leaders."
+  }
+ }
+}
