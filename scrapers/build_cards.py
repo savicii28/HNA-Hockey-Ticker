@@ -136,7 +136,24 @@ ROSTERS = {
     "5B": {"Crooked River Otters", "Storm", "Snow Dragons", "Lake Effect", "Mistakes on the Lake", "Honkers"},
 }
 
+TEAM_DIVISIONS_FILE = "/home/stevesavan/hna-feed/team_divisions.json"
+
+
+def _load_live_divisions():
+    try:
+        with open(TEAM_DIVISIONS_FILE) as f:
+            return json.load(f)
+    except (FileNotFoundError, ValueError):
+        return {}
+
+
+LIVE_TEAM_DIVISIONS = _load_live_divisions()
+
+
 def division_of(name):
+    live = LIVE_TEAM_DIVISIONS.get(name)
+    if live:
+        return live
     for k, roster in ROSTERS.items():
         if name in roster:
             return k
@@ -254,7 +271,10 @@ def main():
     os.replace(tmp, OUT)
     try:
         full_div_games = {k: [g for g in all_games if g["away"] in roster or g["home"] in roster] for k, roster in ROSTERS.items()}
-        write_standings(full_div_games, now)
+        # standings.json is now owned by build_standings_live.py (scraped straight
+    # from HNA's own standings page). Local computation here is disabled so it
+    # doesn't clobber that file.
+    # write_standings(full_div_games, now)
     except Exception as ex:
         print("Standings skipped (%s)" % ex)
     for c in cards:
