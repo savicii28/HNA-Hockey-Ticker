@@ -72,8 +72,19 @@ def standings_lookup():
     out = {}
     for div in d.get("divisions", []):
         for t in div.get("teams", []):
-            raw_l = int(t.get("l", 0)) + int(t.get("otl", 0))
-            out[t["team"].lower()] = "%d-%d-%d" % (int(t.get("w", 0)), raw_l, int(t.get("t", 0)))
+            # Straight passthrough of HNA's own W/L/T/OTL columns -- no math.
+            # A team with no ties and no OT losses reads as plain "W-L". The
+            # moment either one is non-zero, show all four numbers (W-L-T-OTL)
+            # explicitly rather than a bare 3rd number, which would be
+            # ambiguous about whether it's a tie or an OT loss.
+            w = int(t.get("w", 0))
+            l = int(t.get("l", 0))
+            ties = int(t.get("t", 0))
+            otl = int(t.get("otl", 0))
+            if ties or otl:
+                out[t["team"].lower()] = "%d-%d-%d-%d" % (w, l, ties, otl)
+            else:
+                out[t["team"].lower()] = "%d-%d" % (w, l)
     return out
 
 def add_other_games(chosen, tracked, now, games):
