@@ -12,7 +12,8 @@
     "hna_upcoming",
     "hna_leaders",
     "hna_standings",
-    "team_leaders"
+    "team_leaders",
+    "hna_goalies"
   ],
   "update_interval": 30,
   "versions": [
