@@ -1,26 +1,27 @@
 {
-  "id": "hna-hockey-ticker",
-  "name": "HNA Hockey Ticker",
-  "version": "0.1.0",
-  "description": "Combined HNA hockey plugin: scrolling game cards, league leaders, division standings, and per-team leaders, all reading from the HNA feed scripts.",
-  "author": "Custom",
-  "entry_point": "manager.py",
-  "class_name": "HnaHockeyTickerPlugin",
-  "config_schema": "config_schema.json",
-  "display_modes": [
-    "hna_recent",
-    "hna_upcoming",
-    "hna_standings",
-    "hna_leaders",
-    "team_leaders",
-    "hna_goalies"
-  ],
-  "update_interval": 30,
-  "versions": [
-    {
-      "version": "0.1.0",
-      "released": "2026-12-09",
-      "ledmatrix_min": "2.0.0"
-    }
-  ]
+ "id": "hna-hockey-ticker",
+ "name": "HNA Hockey Ticker",
+ "version": "0.1.0",
+ "description": "Combined HNA hockey plugin: scrolling game cards, league leaders, division standings, and per-team leaders, all reading from the HNA feed scripts.",
+ "author": "Custom",
+ "entry_point": "manager.py",
+ "class_name": "HnaHockeyTickerPlugin",
+ "config_schema": "config_schema.json",
+ "display_modes": [
+  "hna_recent",
+  "hna_upcoming",
+  "hna_standings",
+  "hna_leaders",
+  "team_leaders",
+  "hna_goalies",
+  "hna_team_schedule"
+ ],
+ "update_interval": 30,
+ "versions": [
+  {
+   "version": "0.1.0",
+   "released": "2026-12-09",
+   "ledmatrix_min": "2.0.0"
+  }
+ ]
 }

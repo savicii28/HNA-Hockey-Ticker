@@ -207,6 +207,19 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self._goalies_dur_cache: Dict[Any, float] = {}
         self._goalies_load_data(force=True)
 
+        # ---- team schedule (hna_team_schedule) ----
+        # Full past+future schedule for whichever teams are toggled on, in
+        # the same card style as Schedule -- reuses _cards_card_image and the
+        # _cards_logos/_cards_fonts caches directly.
+        self.tsched_scroll = ScrollHelper(self.W, self.H, logger=self.logger)
+        self._tsched_apply_scroll_speed()
+        self._tsched_teams: Dict[str, List[Dict[str, Any]]] = {}
+        self._tsched_mtime: Optional[float] = None
+        self._tsched_cycle_complete = False
+        self._tsched_complete_at = 0.0
+        self._tsched_dur_cache: Dict[Any, float] = {}
+        self._tsched_load_data(force=True)
+
         self.enable_scrolling = True  # tells the display controller to run the fast scroll loop
         self.logger.info(
             "HNA Hockey Ticker ready: display %dx%d, %d cards, %d standings-divisions, %d team-leader-teams",
@@ -223,6 +236,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
         "standings": "standings",
         "team_leaders": "teamleaders",
         "goalies": "goalies",
+        "team_schedule": "tsched",
     }
 
     def _flatten_config(self, raw: Dict[str, Any]) -> Dict[str, Any]:
@@ -345,6 +359,15 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self.goalies_schedule_file = Path(c.get("goalies_schedule_file") or "/home/stevesavan/hna-feed/cards.json")
         self.goalies_schedule_rollover_minutes = int(c.get("goalies_day_rollover_minutes", 90))
 
+        # ---- team schedule ----
+        self.tsched_enabled = bool(c.get("tsched_enabled", True))
+        self.tsched_data_file = Path(c.get("tsched_data_file") or "/home/stevesavan/hna-feed/full_schedule.json")
+        self.tsched_item_gap = int(c.get("tsched_item_gap", 40))
+        self.tsched_element_gap = int(c.get("tsched_element_gap", 16))
+        self.tsched_frame_hold = max(1, min(10, int(c.get("tsched_frame_hold", 1))))
+        self.tsched_pixels_per_frame = max(0.1, min(5.0, float(c.get("tsched_pixels_per_frame", 1.2))))
+        self.tsched_max_duration = float(c.get("tsched_max_duration_seconds", 600))
+
         # Which display modes this plugin actually rotates through, based on
         # the per-section enabled toggles above. The core reads this
         # (`plugin.modes`) instead of manifest.json's static list when it's
@@ -360,8 +383,9 @@ class HnaHockeyTickerPlugin(BasePlugin):
             "hna_leaders": self.leaders_enabled,
             "team_leaders": self.teamleaders_enabled,
             "hna_goalies": self.goalies_enabled,
+            "hna_team_schedule": self.tsched_enabled,
         }
-        base_modes = ["hna_recent", "hna_upcoming", "hna_standings", "hna_leaders", "team_leaders", "hna_goalies"]
+        base_modes = ["hna_recent", "hna_upcoming", "hna_standings", "hna_leaders", "team_leaders", "hna_goalies", "hna_team_schedule"]
         self.modes = [m for m in base_modes if mode_enabled.get(m, True)]
 
     def update(self) -> None:
@@ -820,6 +844,164 @@ class HnaHockeyTickerPlugin(BasePlugin):
             pass
 
     # ======================================================================
+    # TEAM SCHEDULE (hna_team_schedule)
+    # ======================================================================
+    def _tsched_apply_scroll_speed(self) -> None:
+        if float(self.tsched_pixels_per_frame).is_integer():
+            self.tsched_scroll.set_frame_based_scrolling(False)
+            self.tsched_scroll.set_pixels_per_frame(int(self.tsched_pixels_per_frame))
+        else:
+            self.tsched_scroll.set_frame_based_scrolling(True)
+            self.tsched_scroll.set_scroll_speed(self.tsched_pixels_per_frame)
+            self.tsched_scroll.set_scroll_delay(max(0.001, self.tsched_frame_hold * 0.01))
+
+    def _tsched_load_data(self, force: bool = False) -> bool:
+        try:
+            mtime = self.tsched_data_file.stat().st_mtime
+        except OSError:
+            return False
+        if not force and mtime == self._tsched_mtime:
+            return False
+        try:
+            with open(self.tsched_data_file, encoding="utf-8") as f:
+                teams = json.load(f).get("teams", {})
+        except Exception as ex:
+            self.logger.warning("Could not read %s: %s", self.tsched_data_file, ex)
+            return False
+        self._tsched_mtime = mtime
+        if teams == self._tsched_teams and self.tsched_scroll.cached_image:
+            return False
+        self._tsched_teams = teams
+        self.tsched_scroll.clear_cache()
+        return True
+
+    def _tsched_shown_teams(self):
+        if not self.tsched_enabled:
+            return []
+        return [s for s in self._tsched_teams if self.config.get("tsched_show_team_" + s, False)]
+
+    def _tsched_shown_cards(self):
+        out = []
+        for s in self._tsched_shown_teams():
+            out.extend(self._tsched_teams.get(s) or [])
+        return out
+
+    def _tsched_items(self):
+        self._cards_logos = self._cards_index_logos()
+        items: List[Image.Image] = []
+        if "hna" in self._cards_logos:
+            items.append(self._cards_full_height(self._cards_logo_tile("hna", "HNA", max(8, self.H - 4))))
+        for c in self._tsched_shown_cards():
+            try:
+                items.append(self._cards_card_image(c))
+            except Exception as ex:
+                self.logger.warning("Skipping a team-schedule card: %s", ex)
+        return items
+
+    def _tsched_build_strip(self) -> bool:
+        if not self._tsched_shown_cards():
+            return False
+        items = self._tsched_items()
+        if not items:
+            return False
+        self._tsched_apply_scroll_speed()
+        self.tsched_scroll.create_scrolling_image(
+            items, item_gap=self.tsched_item_gap, element_gap=self.tsched_element_gap)
+        self._tsched_cycle_complete = False
+        return True
+
+    def _tsched_estimate_seconds(self) -> float:
+        key = (self._tsched_mtime, tuple(self._tsched_shown_teams()), self.tsched_frame_hold, self.tsched_pixels_per_frame)
+        if key in self._tsched_dur_cache:
+            return self._tsched_dur_cache[key]
+        if not self._tsched_shown_cards():
+            secs = 1.0
+        else:
+            items = self._tsched_items()
+            width = (self.W + sum(i.width for i in items)
+                     + self.tsched_item_gap * max(0, len(items) - 1) + self.tsched_element_gap * len(items))
+            pps = (100.0 / self.tsched_frame_hold) * self.tsched_pixels_per_frame
+            secs = width / pps * 1.02 + LOOP_HOLD_SECONDS
+        if len(self._tsched_dur_cache) > 8:
+            self._tsched_dur_cache.clear()
+        self._tsched_dur_cache[key] = secs
+        return secs
+
+    def _tsched_set_scrolling(self, on: bool) -> None:
+        try:
+            if on:
+                try:
+                    self.display_manager.set_scrolling_state(True, frame_hold=self.tsched_frame_hold)
+                except TypeError:
+                    self.display_manager.set_scrolling_state(True)
+            else:
+                self.display_manager.set_scrolling_state(False)
+        except AttributeError:
+            pass
+
+    def _tsched_show_message(self, text: str) -> None:
+        self._tsched_set_scrolling(False)
+        img = Image.new("RGB", (self.W, self.H), (0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.fontmode = "1"
+        f = self._cards_font(8)
+        d.text((max(0, (self.W - self._width(text, f)) // 2), (self.H - 8) // 2),
+               text, font=f, fill=(220, 220, 220))
+        self.display_manager.image = img
+        try:
+            self.display_manager.draw = ImageDraw.Draw(img)
+        except Exception:
+            pass
+        self.display_manager.update_display()
+
+    def _tsched_display(self, force_clear: bool = False) -> None:
+        self._tsched_load_data()
+        if not self._tsched_shown_cards():
+            if self.tsched_enabled:
+                self._tsched_show_message("NO TEAM SCHEDULE")
+            return
+        if not self.tsched_scroll.cached_image or force_clear:
+            if not self._tsched_build_strip():
+                self._tsched_show_message("SCHEDULE ERROR")
+                return
+        if force_clear:
+            self.tsched_scroll.reset_scroll()
+            self._tsched_cycle_complete = False
+
+        self._tsched_set_scrolling(True)
+        pdu = getattr(self.display_manager, "process_deferred_updates", None)
+        if callable(pdu):
+            pdu()
+
+        self.tsched_scroll.update_scroll_position()
+        if self.tsched_scroll.is_scroll_complete():
+            now = time.time()
+            if not self._tsched_cycle_complete:
+                self._tsched_cycle_complete = True
+                self._tsched_complete_at = now
+
+        visible = self.tsched_scroll.get_visible_portion()
+        if visible:
+            self.display_manager.image.paste(visible, (0, 0))
+            self.display_manager.update_display()
+        self.tsched_scroll.log_frame_rate()
+
+    def _tsched_get_display_duration(self) -> float:
+        return float(self._tsched_estimate_seconds())
+
+    def _tsched_is_cycle_complete(self) -> bool:
+        if not self._tsched_shown_cards():
+            return True
+        return self._tsched_cycle_complete
+
+    def _tsched_reset_cycle_state(self) -> None:
+        self._tsched_cycle_complete = False
+        try:
+            self.tsched_scroll.reset_scroll()
+        except Exception:
+            pass
+
+    # ======================================================================
     # LEADERS (hna_leaders)
     # ======================================================================
     def _leaders_apply_scroll_speed(self) -> None:
@@ -1209,7 +1391,8 @@ class HnaHockeyTickerPlugin(BasePlugin):
     def _leaders_display(self, force_clear: bool = False) -> None:
         self._leaders_load_data()
         if not self._leaders_any_players():
-            self._leaders_show_message("NO LEADERS DATA")
+            if self.leaders_enabled:
+                self._leaders_show_message("NO LEADERS DATA")
             return
         if not self.leaders_scroll.cached_image or force_clear:
             if not self._leaders_build_strip():
@@ -1631,7 +1814,8 @@ class HnaHockeyTickerPlugin(BasePlugin):
     def _goalies_display(self, force_clear: bool = False) -> None:
         self._goalies_load_data()
         if not self._goalies_any():
-            self._goalies_show_message("NO GOALIE DATA")
+            if self.goalies_enabled:
+                self._goalies_show_message("NO GOALIE DATA")
             return
         if not self.goalies_scroll.cached_image or force_clear:
             if not self._goalies_build_strip():
@@ -2515,7 +2699,8 @@ class HnaHockeyTickerPlugin(BasePlugin):
     def _teamleaders_display(self, force_clear: bool = False) -> None:
         self._teamleaders_load_data()
         if not self._teamleaders_any_players():
-            self._teamleaders_show_message("NO LEADERS DATA")
+            if self.teamleaders_enabled:
+                self._teamleaders_show_message("NO LEADERS DATA")
             return
         if not self.teamleaders_scroll.cached_image or force_clear:
             if not self._teamleaders_build_strip():
@@ -2575,6 +2760,8 @@ class HnaHockeyTickerPlugin(BasePlugin):
             self._teamleaders_display(force_clear)
         elif display_mode == "hna_goalies":
             self._goalies_display(force_clear)
+        elif display_mode == "hna_team_schedule":
+            self._tsched_display(force_clear)
         else:
             self.logger.warning("Unknown display_mode %r; defaulting to hna_recent", display_mode)
             self._active_mode = "hna_recent"
@@ -2591,6 +2778,8 @@ class HnaHockeyTickerPlugin(BasePlugin):
             return self._teamleaders_get_display_duration()
         if self._active_mode == "hna_goalies":
             return self._goalies_get_display_duration()
+        if self._active_mode == "hna_team_schedule":
+            return self._tsched_get_display_duration()
         return 15.0
 
     def get_cycle_duration(self, display_mode=None) -> float:
@@ -2605,6 +2794,8 @@ class HnaHockeyTickerPlugin(BasePlugin):
             return self._teamleaders_get_display_duration()
         if mode == "hna_goalies":
             return self._goalies_get_display_duration()
+        if mode == "hna_team_schedule":
+            return self._tsched_get_display_duration()
         return 15.0
 
     def supports_dynamic_duration(self) -> bool:
@@ -2621,6 +2812,8 @@ class HnaHockeyTickerPlugin(BasePlugin):
             return float(self.teamleaders_max_duration)
         if self._active_mode == "hna_goalies":
             return float(self.goalies_max_duration)
+        if self._active_mode == "hna_team_schedule":
+            return float(self.tsched_max_duration)
         return 180.0
 
     def is_cycle_complete(self) -> bool:
@@ -2634,6 +2827,8 @@ class HnaHockeyTickerPlugin(BasePlugin):
             return self._teamleaders_is_cycle_complete()
         if self._active_mode == "hna_goalies":
             return self._goalies_is_cycle_complete()
+        if self._active_mode == "hna_team_schedule":
+            return self._tsched_is_cycle_complete()
         return True
 
     def reset_cycle_state(self) -> None:
@@ -2647,6 +2842,8 @@ class HnaHockeyTickerPlugin(BasePlugin):
             self._teamleaders_reset_cycle_state()
         elif self._active_mode == "hna_goalies":
             self._goalies_reset_cycle_state()
+        elif self._active_mode == "hna_team_schedule":
+            self._tsched_reset_cycle_state()
 
     def has_live_content(self) -> bool:
         return False
@@ -2686,9 +2883,15 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self._goalies_dur_cache.clear()
         self._goalies_load_data(force=True)
 
+        self._tsched_mtime = None
+        self._tsched_teams = {}
+        self.tsched_scroll.clear_cache()
+        self._tsched_dur_cache.clear()
+        self._tsched_load_data(force=True)
+
     def cleanup(self) -> None:
         for scroll in (self.cards_scroll, self.leaders_scroll, self.standings_scroll,
-                       self.teamleaders_scroll, self.goalies_scroll):
+                       self.teamleaders_scroll, self.goalies_scroll, self.tsched_scroll):
             try:
                 scroll.clear_cache()
             except Exception:
