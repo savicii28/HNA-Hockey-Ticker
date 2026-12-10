@@ -36,6 +36,63 @@ YELLOW = (255, 235, 0)
 ORANGE = (255, 120, 0)
 STANDINGS_ORANGE = (255, 140, 0)
 LBLUE = (110, 200, 255)
+
+TEAM_COLOR_HEX = {
+    "alers": ("0000ff", "038753"),
+    "berea-bombers": ("0000ff", "ffffff"),
+    "blast": ("0000ff", "015ea7"),
+    "bombers": ("0000ff", "ffffff"),
+    "buzzards": ("3e399e", "fc0909"),
+    "chiefs": ("0000ff", "fec526"),
+    "crooked-river-otters": ("0000ff", "ff4c00"),
+    "cruisers": ("009bac", "ffdd00"),
+    "crusaders": ("9d00ff", "ffffff"),
+    "cuyahoga-county-club-hockey": ("ff0000", "ffffff"),
+    "fighting-walleye": ("ff0000", "ffffff"),
+    "fireblades": ("ff0000", "ffde00"),
+    "glaciers": ("0000ff", "93c6ed"),
+    "grizzlies": ("bc955a", "ffffff"),
+    "hatricks": ("ff671b", "bdbbbb"),
+    "hatricks-2": ("ff671b", "bdbbbb"),
+    "hazard": ("f49021", "567e00"),
+    "honkers": ("e7551e", "ffffff"),
+    "hurricanes": ("ce1126", "a4a9ad"),
+    "ice-dogs": ("7f0700", "f20017"),
+    "jabs": ("0000ff", "af1e2d"),
+    "jackhawks": ("b4975a", "bdbbbb"),
+    "jets": ("0000ff", "a2aaad"),
+    "kraken": ("0000ff", "99d9d9"),
+    "lake-effect": ("5a147e", "0a93af"),
+    "lumberjacks": ("0093b2", "fdb827"),
+    "mad-hatters": ("015629", "ffffff"),
+    "martians": ("bc9d6e", "fe0003"),
+    "meatballs": ("006b14", "d6362f"),
+    "mighty-drunks": ("6101ab", "006b65"),
+    "mistakes-on-the-lake": ("0000ff", "ec0000"),
+    "n-pizza": ("c60f2d", "ffffff"),
+    "piranhas-1": ("14b5eb", "b6b6b8"),
+    "piranhas-2": ("14b5eb", "b6b6b8"),
+    "piranhas-3": ("14b5eb", "b6b6b8"),
+    "pond-scum": ("037748", "a5c198"),
+    "pucking-platypus": ("0000ff", "c90000"),
+    "rebels": ("0000ff", "f15d22"),
+    "renegades": ("0000ff", "fec526"),
+    "shamrocks": ("007640", "ffffff"),
+    "shoremen": ("e55f35", "a7a59b"),
+    "snow-dragons": ("2775aa", "68caf2"),
+    "spiders": ("c60f2d", "ffffff"),
+    "stampede": ("dc813a", "d0d2d4"),
+    "storm": ("0000ff", "d20c1f"),
+    "styx": ("0000ff", "038753"),
+    "trash-pandas": ("89f336", "b4b4b4"),
+    "wolves": ("028192", "b4b4b4"),
+}
+
+
+def _hex_to_rgb(h: str):
+    h = h.strip().lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
 TEAL = (0, 200, 180)
 FONT_FILE = Path(__file__).resolve().parents[2] / "assets" / "fonts" / "PressStart2P-Regular.ttf"
 LOOP_HOLD_SECONDS = 1.0
@@ -84,6 +141,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self.W = int(display_manager.width)
         self.H = int(display_manager.height)
         self._active_mode: Optional[str] = None
+        self.config = self._flatten_config(self.config)
         self._read_config()
 
         # ---- cards (hna_recent / hna_upcoming) ----
@@ -159,6 +217,35 @@ class HnaHockeyTickerPlugin(BasePlugin):
     # ======================================================================
     # config (namespaced per mode)
     # ======================================================================
+    _CONFIG_SECTION_PREFIX = {
+        "schedule": "cards",
+        "scoring_leaders": "leaders",
+        "standings": "standings",
+        "team_leaders": "teamleaders",
+        "goalies": "goalies",
+    }
+
+    def _flatten_config(self, raw: Dict[str, Any]) -> Dict[str, Any]:
+        """Translate the nested, UI-friendly config shape (schedule/leaders/
+        standings/team_leaders/goalies sections, each its own drill-down
+        card in the config UI) into the flat prefixed-key shape every method
+        in this file already reads directly from self.config (e.g.
+        "cards_show_team_x", "leaders_count"). A top-level key that isn't one
+        of these section names passes through unchanged, so a config saved
+        before this nesting existed keeps working.
+        """
+        if not isinstance(raw, dict):
+            return raw
+        flat: Dict[str, Any] = {}
+        for k, v in raw.items():
+            prefix = self._CONFIG_SECTION_PREFIX.get(k)
+            if prefix and isinstance(v, dict):
+                for sub_k, sub_v in v.items():
+                    flat[f"{prefix}_{sub_k}"] = sub_v
+            else:
+                flat[k] = v
+        return flat
+
     def _read_config(self) -> None:
         c = self.config
 
@@ -177,7 +264,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self.cards_show_opp_records = bool(c.get("cards_show_opponent_records", True))
         self.cards_show_recent = bool(c.get("cards_show_recent", True))
         self.cards_show_upcoming = bool(c.get("cards_show_upcoming", True))
-        self.cards_max_duration = float(c.get("cards_max_duration_seconds", 180))
+        self.cards_max_duration = float(c.get("cards_max_duration_seconds", 600))
 
         # ---- leaders ----
         self.leaders_enabled = bool(c.get("leaders_enabled", True))
@@ -188,12 +275,12 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self.leaders_show_extra = bool(c.get("leaders_show_extra_stats", True))
         self.leaders_item_gap = int(c.get("leaders_item_gap", 40))
         self.leaders_element_gap = int(c.get("leaders_element_gap", 16))
-        self.leaders_frame_hold = max(1, min(10, int(c.get("leaders_frame_hold", 2))))
-        self.leaders_pixels_per_frame = max(0.1, min(5.0, float(c.get("leaders_pixels_per_frame", 1))))
-        self.leaders_max_duration = float(c.get("leaders_max_duration_seconds", 180))
+        self.leaders_frame_hold = max(1, min(10, int(c.get("leaders_frame_hold", 1))))
+        self.leaders_pixels_per_frame = max(0.1, min(5.0, float(c.get("leaders_pixels_per_frame", 1.2))))
+        self.leaders_max_duration = float(c.get("leaders_max_duration_seconds", 600))
         self.leaders_body_font = str(c.get("leaders_body_font", "") or "")
         self.leaders_rank_font = str(c.get("leaders_rank_font", "") or "")
-        self.leaders_only_divisions_playing_today = bool(c.get("leaders_only_divisions_playing_today", False))
+        self.leaders_only_divisions_playing_today = bool(c.get("leaders_only_divisions_playing_today", True))
         self.leaders_schedule_file = Path(c.get("leaders_schedule_file") or "/home/stevesavan/hna-feed/cards.json")
         self.leaders_schedule_rollover_minutes = int(c.get("leaders_day_rollover_minutes", 90))
 
@@ -206,8 +293,8 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self.standings_logo_trim = {str(x).lower() for x in (c.get("standings_logo_trim") or [])}
         self.standings_logo_sizes = {str(k).lower(): int(v) for k, v in (c.get("standings_logo_sizes") or {}).items()}
         self.standings_logo_max_w = int(c.get("standings_logo_max_width", 44))
-        self.standings_pixels_per_frame = max(0.1, min(5.0, float(c.get("standings_pixels_per_frame", 1))))
-        self.standings_frame_hold = max(1, min(10, int(c.get("standings_frame_hold", 2))))
+        self.standings_pixels_per_frame = max(0.1, min(5.0, float(c.get("standings_pixels_per_frame", 1.2))))
+        self.standings_frame_hold = max(1, min(10, int(c.get("standings_frame_hold", 1))))
         self.standings_show_records = bool(c.get("standings_show_records", True))
         self.standings_show_opp_records = bool(c.get("standings_show_opponent_records", True))
         self.standings_show_cfg = tuple(sorted(
@@ -218,10 +305,10 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self.standings_short_names = dict(STANDINGS_SHORT_NAMES)
         self.standings_short_names.update({str(k): str(v) for k, v in (c.get("standings_short_names") or {}).items()})
         self.standings_show_asof = bool(c.get("standings_show_as_of", True))
-        self.standings_only_divisions_playing_today = bool(c.get("standings_only_divisions_playing_today", False))
+        self.standings_only_divisions_playing_today = bool(c.get("standings_only_divisions_playing_today", True))
         self.standings_schedule_file = Path(c.get("standings_schedule_file") or "/home/stevesavan/hna-feed/cards.json")
         self.standings_schedule_rollover_minutes = int(c.get("standings_day_rollover_minutes", 90))
-        self.standings_max_duration = float(c.get("standings_max_duration_seconds", 180))
+        self.standings_max_duration = float(c.get("standings_max_duration_seconds", 600))
 
         # ---- team leaders ----
         self.teamleaders_enabled = bool(c.get("teamleaders_enabled", True))
@@ -232,12 +319,12 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self.teamleaders_show_extra = bool(c.get("teamleaders_show_extra_stats", True))
         self.teamleaders_item_gap = int(c.get("teamleaders_item_gap", 40))
         self.teamleaders_element_gap = int(c.get("teamleaders_element_gap", 16))
-        self.teamleaders_frame_hold = max(1, min(10, int(c.get("teamleaders_frame_hold", 2))))
-        self.teamleaders_pixels_per_frame = max(0.1, min(5.0, float(c.get("teamleaders_pixels_per_frame", 1))))
-        self.teamleaders_max_duration = float(c.get("teamleaders_max_duration_seconds", 180))
+        self.teamleaders_frame_hold = max(1, min(10, int(c.get("teamleaders_frame_hold", 1))))
+        self.teamleaders_pixels_per_frame = max(0.1, min(5.0, float(c.get("teamleaders_pixels_per_frame", 1.2))))
+        self.teamleaders_max_duration = float(c.get("teamleaders_max_duration_seconds", 600))
         self.teamleaders_body_font = str(c.get("teamleaders_body_font", "") or "")
         self.teamleaders_rank_font = str(c.get("teamleaders_rank_font", "") or "")
-        self.teamleaders_only_teams_playing_today = bool(c.get("teamleaders_only_teams_playing_today", False))
+        self.teamleaders_only_teams_playing_today = bool(c.get("teamleaders_only_teams_playing_today", True))
         self.teamleaders_schedule_file = Path(c.get("teamleaders_schedule_file") or "/home/stevesavan/hna-feed/cards.json")
         self.teamleaders_schedule_rollover_minutes = int(c.get("teamleaders_day_rollover_minutes", 90))
 
@@ -249,14 +336,33 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self.goalies_show_as_of = bool(c.get("goalies_show_as_of", True))
         self.goalies_item_gap = int(c.get("goalies_item_gap", 40))
         self.goalies_element_gap = int(c.get("goalies_element_gap", 16))
-        self.goalies_frame_hold = max(1, min(10, int(c.get("goalies_frame_hold", 2))))
-        self.goalies_pixels_per_frame = max(0.1, min(5.0, float(c.get("goalies_pixels_per_frame", 1))))
-        self.goalies_max_duration = float(c.get("goalies_max_duration_seconds", 180))
+        self.goalies_frame_hold = max(1, min(10, int(c.get("goalies_frame_hold", 1))))
+        self.goalies_pixels_per_frame = max(0.1, min(5.0, float(c.get("goalies_pixels_per_frame", 1.2))))
+        self.goalies_max_duration = float(c.get("goalies_max_duration_seconds", 600))
         self.goalies_body_font = str(c.get("goalies_body_font", "") or "")
         self.goalies_rank_font = str(c.get("goalies_rank_font", "") or "")
-        self.goalies_only_divisions_playing_today = bool(c.get("goalies_only_divisions_playing_today", False))
+        self.goalies_only_divisions_playing_today = bool(c.get("goalies_only_divisions_playing_today", True))
         self.goalies_schedule_file = Path(c.get("goalies_schedule_file") or "/home/stevesavan/hna-feed/cards.json")
         self.goalies_schedule_rollover_minutes = int(c.get("goalies_day_rollover_minutes", 90))
+
+        # Which display modes this plugin actually rotates through, based on
+        # the per-section enabled toggles above. The core reads this
+        # (`plugin.modes`) instead of manifest.json's static list when it's
+        # non-empty, so a disabled section's mode is simply never scheduled
+        # -- no "NO X DATA" flash, nothing to skip over. Recomputed here so
+        # it's current both at startup and after a config change; it takes
+        # effect the next time the plugin is (re)registered, i.e. after a
+        # service restart.
+        mode_enabled = {
+            "hna_recent": self.cards_enabled,
+            "hna_upcoming": self.cards_enabled,
+            "hna_standings": self.standings_enabled,
+            "hna_leaders": self.leaders_enabled,
+            "team_leaders": self.teamleaders_enabled,
+            "hna_goalies": self.goalies_enabled,
+        }
+        base_modes = ["hna_recent", "hna_upcoming", "hna_standings", "hna_leaders", "team_leaders", "hna_goalies"]
+        self.modes = [m for m in base_modes if mode_enabled.get(m, True)]
 
     def update(self) -> None:
         self._cards_load_cards()
@@ -304,8 +410,8 @@ class HnaHockeyTickerPlugin(BasePlugin):
         yesterday_iso = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
         out = []
         for c in cards:
-            away_on = self.config.get("cards_show_team_" + (c.get("away_logo") or ""), True)
-            home_on = self.config.get("cards_show_team_" + (c.get("home_logo") or ""), True)
+            away_on = self.config.get("cards_show_team_" + (c.get("away_logo") or ""), False)
+            home_on = self.config.get("cards_show_team_" + (c.get("home_logo") or ""), False)
             if away_on or home_on:
                 out.append(c)
                 continue
@@ -618,7 +724,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.cards_item_gap * max(0, len(items) - 1) + self.cards_element_gap * len(items))
             pps = (100.0 / self.cards_frame_hold) * self.cards_pixels_per_frame
-            secs = width / pps * 1.15 + LOOP_HOLD_SECONDS
+            secs = width / pps * 1.10 + LOOP_HOLD_SECONDS
         if len(self._cards_dur_cache) > 8:
             self._cards_dur_cache.clear()
         self._cards_dur_cache[key] = secs
@@ -940,31 +1046,58 @@ class HnaHockeyTickerPlugin(BasePlugin):
         if "hna" in self._leaders_logos:
             parts.append(self._leaders_logo("hna", "HNA"))
         label = str(div.get("title") or div.get("key") or "")
-        parts.append(self._leaders_text_block([("DIV " + label, 8, GOLD), ("LEADERS", 8, WHITE)]))
+        parts.append(self._leaders_text_block([("DIV " + label, 8, WHITE), ("LEADERS", 8, WHITE)]))
         return self._leaders_row(parts)
+
+    def _leaders_team_colors(self, team: str):
+        """Two accent colors for `team`, used to alternate the stat-label
+        colors in the Scoring Leaders display. Colors come from the
+        hand-picked TEAM_COLOR_HEX table (keyed by the same slug as the
+        team's logo file); a team missing from that table falls back to
+        white/white.
+        """
+        cache = self.__dict__.setdefault("_leaders_team_color_cache", {})
+        slug = self._slug(team)
+        if slug in cache:
+            return cache[slug]
+        hexes = TEAM_COLOR_HEX.get(slug)
+        if hexes:
+            colors = (_hex_to_rgb(hexes[0]), _hex_to_rgb(hexes[1]))
+        else:
+            colors = (WHITE, WHITE)
+        cache[slug] = colors
+        return colors
 
     def _leaders_player_item(self, p: Dict[str, Any], rank: int) -> Image.Image:
         team = str(p.get("team", ""))
         logo = self._leaders_logo(self._slug(team), team)
-        rank_img = self._leaders_text_block([(str(rank), 16, GOLD)], align="center")
+        rank_img = self._leaders_text_block([(str(rank), 16, WHITE)], align="center")
         num = p.get("num")
-        name = ("#%s " % num if num not in (None, "") else "") + str(p.get("name", "?"))
+        player_name = str(p.get("name", "?"))
+        stat_colors = self._leaders_team_colors(team)
+        if num not in (None, ""):
+            name = [("#%s " % num, stat_colors[0]), (player_name, WHITE)]
+        else:
+            name = player_name
         segs = []
+        stat_idx = [0]
 
-        def _add(val, label, color):
+        def _add(val, label):
             if segs:
                 segs.append((" ", None))
+            color = stat_colors[stat_idx[0] % 2]
+            stat_idx[0] += 1
             segs.append(("%s\x01%s" % (val, label), color))
 
         extra = self.leaders_show_extra
         if extra and p.get("gp") is not None:
-            _add(p["gp"], "GP", WHITE)
-        _add(p.get("g", 0), "G", GREEN)
-        _add(p.get("a", 0), "A", YELLOW)
-        _add(p.get("pts", 0), "PTS", ORANGE)
+            _add(p["gp"], "GP")
+        _add(p.get("g", 0), "G")
+        _add(p.get("a", 0), "A")
+        _add(p.get("pts", 0), "PTS")
         if extra and p.get("ppg") is not None:
-            _add(p["ppg"], "PPG", LBLUE)
-        text = self._leaders_text_block([(name, 8, WHITE), (segs, 8, GOLD)])
+            _add(p["ppg"], "P/G")
+        text = self._leaders_text_block([(name, 8, WHITE), (segs, 8, WHITE)])
         return self._leaders_row([rank_img, logo, text])
 
     def _leaders_asof_word(self):
@@ -1001,9 +1134,9 @@ class HnaHockeyTickerPlugin(BasePlugin):
             return False
 
     def _leaders_asof_item(self) -> Image.Image:
-        lines = [("AS OF " + self._leaders_asof_word(), 8, GREY)]
+        lines = [("AS OF " + self._leaders_asof_word(), 8, WHITE)]
         if self._leaders_data.get("as_of_time"):
-            lines.append((str(self._leaders_data["as_of_time"]), 8, GREY))
+            lines.append((str(self._leaders_data["as_of_time"]), 8, WHITE))
         return self._leaders_text_block(lines, align="center")
 
     def _leaders_items(self) -> List[Image.Image]:
@@ -1042,7 +1175,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.leaders_item_gap * max(0, len(items) - 1) + self.leaders_element_gap * len(items))
             pps = (100.0 / self.leaders_frame_hold) * self.leaders_pixels_per_frame
-            secs = width / pps * 1.15 + LOOP_HOLD_SECONDS
+            secs = width / pps * 1.02 + LOOP_HOLD_SECONDS
         self._leaders_dur_cache[key] = secs
         return secs
 
@@ -1348,7 +1481,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
         if "hna" in self._goalies_logos:
             parts.append(self._goalies_logo("hna", "HNA"))
         label = str(div.get("title") or div.get("key") or "")
-        parts.append(self._goalies_text_block([("DIV " + label, 8, GOLD), ("GOALIES", 8, WHITE)]))
+        parts.append(self._goalies_text_block([("DIV " + label, 8, WHITE), ("GOALIES", 8, WHITE)]))
         return self._goalies_row(parts)
 
     @staticmethod
@@ -1362,31 +1495,31 @@ class HnaHockeyTickerPlugin(BasePlugin):
     def _goalies_goalie_item(self, g: Dict[str, Any], rank: int) -> Image.Image:
         team = str(g.get("team", ""))
         logo = self._goalies_logo(self._slug(team), team)
-        rank_img = self._goalies_text_block([(str(rank), 16, GOLD)], align="center")
+        rank_img = self._goalies_text_block([(str(rank), 16, WHITE)], align="center")
         name = str(g.get("name", "?"))
         segs = []
+        stat_colors = self._leaders_team_colors(team)
+        stat_idx = [0]
 
-        def _sep():
+        def _add(text_):
             if segs:
                 segs.append((" ", None))
+            color = stat_colors[stat_idx[0] % 2]
+            stat_idx[0] += 1
+            segs.append((text_, color))
 
         if g.get("gp") is not None:
-            _sep()
-            segs.append(("%s\x01GP" % g["gp"], WHITE))
-        _sep()
-        segs.append((self._goalies_fmt_rec(g), GREEN))
+            _add("%s\x01GP" % g["gp"])
+        _add(self._goalies_fmt_rec(g))
         if g.get("so"):
-            _sep()
-            segs.append(("%s\x01SO" % g["so"], YELLOW))
+            _add("%s\x01SO" % g["so"])
         gaa = g.get("gaa")
         if gaa is not None:
-            _sep()
-            segs.append(("%.2f\x01GAA" % gaa, ORANGE))
+            _add("%.2f\x01GAA" % gaa)
         svp = g.get("svp")
         if svp is not None:
-            _sep()
-            segs.append((("%.3f" % svp).lstrip("0") + "\x01SV%", LBLUE))
-        text = self._goalies_text_block([(name, 8, WHITE), (segs, 8, GOLD)])
+            _add(("%.3f" % svp).lstrip("0") + "\x01SV%")
+        text = self._goalies_text_block([(name, 8, WHITE), (segs, 8, WHITE)])
         return self._goalies_row([rank_img, logo, text])
 
     def _goalies_asof_word(self):
@@ -1423,9 +1556,9 @@ class HnaHockeyTickerPlugin(BasePlugin):
             return False
 
     def _goalies_asof_item(self) -> Image.Image:
-        lines = [("AS OF " + self._goalies_asof_word(), 8, GREY)]
+        lines = [("AS OF " + self._goalies_asof_word(), 8, WHITE)]
         if self._goalies_data.get("as_of_time"):
-            lines.append((str(self._goalies_data["as_of_time"]), 8, GREY))
+            lines.append((str(self._goalies_data["as_of_time"]), 8, WHITE))
         return self._goalies_text_block(lines, align="center")
 
     def _goalies_items(self) -> List[Image.Image]:
@@ -1464,7 +1597,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.goalies_item_gap * max(0, len(items) - 1) + self.goalies_element_gap * len(items))
             pps = (100.0 / self.goalies_frame_hold) * self.goalies_pixels_per_frame
-            secs = width / pps * 1.15 + LOOP_HOLD_SECONDS
+            secs = width / pps * 1.02 + LOOP_HOLD_SECONDS
         self._goalies_dur_cache[key] = secs
         return secs
 
@@ -1808,7 +1941,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
         d = ImageDraw.Draw(img)
         d.fontmode = "1"
         bb = rf.getbbox(rtxt)
-        d.text((0, (H - (bb[3] - bb[1])) // 2 - bb[1]), rtxt, font=rf, fill=GOLD)
+        d.text((0, (H - (bb[3] - bb[1])) // 2 - bb[1]), rtxt, font=rf, fill=WHITE)
         x = rw + 6
         self._standings_put(img, logo, x, (H - logo.height) // 2)
         x += logo.width + 6
@@ -1825,7 +1958,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
         d = ImageDraw.Draw(img)
         d.fontmode = "1"
         bb = rf.getbbox(big)
-        d.text((0, (self.H - (bb[3] - bb[1])) // 2 - bb[1]), big, font=rf, fill=GOLD)
+        d.text((0, (self.H - (bb[3] - bb[1])) // 2 - bb[1]), big, font=rf, fill=WHITE)
         img.paste(text, (bw + 10, (self.H - text.height) // 2))
         return img
 
@@ -1925,7 +2058,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.standings_item_gap * max(0, len(items) - 1) + self.standings_element_gap * len(items))
             pps = (100.0 / self.standings_frame_hold) * self.standings_pixels_per_frame
-            secs = width / pps * 1.15 + LOOP_HOLD_SECONDS
+            secs = width / pps * 1.02 + LOOP_HOLD_SECONDS
         if len(self._standings_dur_cache) > 8:
             self._standings_dur_cache.clear()
         self._standings_dur_cache[key] = secs
@@ -2073,13 +2206,21 @@ class HnaHockeyTickerPlugin(BasePlugin):
         if not self.teamleaders_enabled:
             return []
         rows = self._teamleaders_data.get("teams") or []
-        out = []
         teams_today = self._teamleaders_teams_playing_today()
+        any_explicit_on = any(
+            self.config.get("teamleaders_show_team_" + self._slug(str(t.get("team", ""))), False)
+            for t in rows if isinstance(t, dict)
+        )
+        out = []
         for t in rows:
             if not isinstance(t, dict):
                 continue
             name = str(t.get("team", ""))
-            if not self.config.get("teamleaders_show_team_" + self._slug(name), True):
+            if not any_explicit_on:
+                if teams_today is None or name in teams_today:
+                    out.append(t)
+                continue
+            if not self.config.get("teamleaders_show_team_" + self._slug(name), False):
                 continue
             if teams_today is not None and name not in teams_today:
                 continue
@@ -2232,29 +2373,37 @@ class HnaHockeyTickerPlugin(BasePlugin):
         slug = self._slug(name)
         if slug in self._teamleaders_logos:
             parts.append(self._teamleaders_logo(slug, name))
-        parts.append(self._teamleaders_text_block([(str(team.get("title") or name).upper(), 8, GOLD), ("LEADERS", 8, WHITE)]))
+        parts.append(self._teamleaders_text_block([(str(team.get("title") or name).upper(), 8, WHITE), ("LEADERS", 8, WHITE)]))
         return self._teamleaders_row(parts)
 
     def _teamleaders_player_item(self, p: Dict[str, Any], rank: int) -> Image.Image:
-        rank_img = self._teamleaders_text_block([(str(rank), 16, GOLD)], align="center")
+        rank_img = self._teamleaders_text_block([(str(rank), 16, WHITE)], align="center")
         num = p.get("num")
-        name = ("#%s " % num if num not in (None, "") else "") + str(p.get("name", "?"))
+        player_name = str(p.get("name", "?"))
+        stat_colors = self._leaders_team_colors(str(p.get("team", "")))
+        if num not in (None, ""):
+            name = [("#%s " % num, stat_colors[0]), (player_name, WHITE)]
+        else:
+            name = player_name
         segs = []
+        stat_idx = [0]
 
-        def _add(val, label, color):
+        def _add(val, label):
             if segs:
                 segs.append((" ", None))
+            color = stat_colors[stat_idx[0] % 2]
+            stat_idx[0] += 1
             segs.append(("%s\x01%s" % (val, label), color))
 
         extra = self.teamleaders_show_extra
         if extra and p.get("gp") is not None:
-            _add(p["gp"], "GP", WHITE)
-        _add(p.get("g", 0), "G", GREEN)
-        _add(p.get("a", 0), "A", YELLOW)
-        _add(p.get("pts", 0), "PTS", ORANGE)
+            _add(p["gp"], "GP")
+        _add(p.get("g", 0), "G")
+        _add(p.get("a", 0), "A")
+        _add(p.get("pts", 0), "PTS")
         if extra and p.get("ppg") is not None:
-            _add(p["ppg"], "PPG", LBLUE)
-        text = self._teamleaders_text_block([(name, 8, WHITE), (segs, 8, GOLD)])
+            _add(p["ppg"], "P/G")
+        text = self._teamleaders_text_block([(name, 8, WHITE), (segs, 8, WHITE)])
         return self._teamleaders_row([rank_img, text])
 
     def _teamleaders_asof_word(self):
@@ -2291,9 +2440,9 @@ class HnaHockeyTickerPlugin(BasePlugin):
             return False
 
     def _teamleaders_asof_item(self) -> Image.Image:
-        lines = [("AS OF " + self._teamleaders_asof_word(), 8, GREY)]
+        lines = [("AS OF " + self._teamleaders_asof_word(), 8, WHITE)]
         if self._teamleaders_data.get("as_of_time"):
-            lines.append((str(self._teamleaders_data["as_of_time"]), 8, GREY))
+            lines.append((str(self._teamleaders_data["as_of_time"]), 8, WHITE))
         return self._teamleaders_text_block(lines, align="center")
 
     def _teamleaders_items(self) -> List[Image.Image]:
@@ -2332,7 +2481,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.teamleaders_item_gap * max(0, len(items) - 1) + self.teamleaders_element_gap * len(items))
             pps = (100.0 / self.teamleaders_frame_hold) * self.teamleaders_pixels_per_frame
-            secs = width / pps * 1.15 + LOOP_HOLD_SECONDS
+            secs = width / pps * 1.02 + LOOP_HOLD_SECONDS
         self._teamleaders_dur_cache[key] = secs
         return secs
 
@@ -2507,6 +2656,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             super().on_config_change(new_config)
         except Exception:
             self.config = new_config
+        self.config = self._flatten_config(self.config)
         self._read_config()
 
         self._cards_mtime = None
