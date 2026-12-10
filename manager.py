@@ -38,7 +38,7 @@ STANDINGS_ORANGE = (255, 140, 0)
 LBLUE = (110, 200, 255)
 TEAL = (0, 200, 180)
 FONT_FILE = Path(__file__).resolve().parents[2] / "assets" / "fonts" / "PressStart2P-Regular.ttf"
-LOOP_HOLD_SECONDS = 3.0
+LOOP_HOLD_SECONDS = 1.0
 LEADERS_DIV_ORDER = ["1", "2A", "3A", "3B", "4A", "4B", "5A", "5B"]
 DIVISION_TITLE_OVERRIDES = {"2A": "2"}
 STANDINGS_SHORT_NAMES = {
@@ -618,7 +618,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.cards_item_gap * max(0, len(items) - 1) + self.cards_element_gap * len(items))
             pps = (100.0 / self.cards_frame_hold) * self.cards_pixels_per_frame
-            secs = width / pps * 1.15 + 3.0
+            secs = width / pps * 1.15 + LOOP_HOLD_SECONDS
         if len(self._cards_dur_cache) > 8:
             self._cards_dur_cache.clear()
         self._cards_dur_cache[key] = secs
@@ -683,9 +683,11 @@ class HnaHockeyTickerPlugin(BasePlugin):
             if not self._cards_cycle_complete:
                 self._cards_cycle_complete = True
                 self._cards_complete_at = now
-            elif now - self._cards_complete_at >= LOOP_HOLD_SECONDS:
-                self.cards_scroll.reset_scroll()
-                self._cards_complete_at = now
+            # Once complete, hold frozen on the final frame. Looping back into
+            # a fresh pass here used to race the framework's own page-switch
+            # timer (driven by the same single-pass duration estimate), so a
+            # restarted scroll would get cut off partway through. Letting the
+            # framework switch pages on its own schedule avoids that glitch.
 
         visible = self.cards_scroll.get_visible_portion()
         if visible:
@@ -1040,7 +1042,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.leaders_item_gap * max(0, len(items) - 1) + self.leaders_element_gap * len(items))
             pps = (100.0 / self.leaders_frame_hold) * self.leaders_pixels_per_frame
-            secs = width / pps * 1.15 + 3.0
+            secs = width / pps * 1.15 + LOOP_HOLD_SECONDS
         self._leaders_dur_cache[key] = secs
         return secs
 
@@ -1093,9 +1095,11 @@ class HnaHockeyTickerPlugin(BasePlugin):
             if not self._leaders_cycle_complete:
                 self._leaders_cycle_complete = True
                 self._leaders_complete_at = now
-            elif now - self._leaders_complete_at >= LOOP_HOLD_SECONDS:
-                self.leaders_scroll.reset_scroll()
-                self._leaders_complete_at = now
+            # Once complete, hold frozen on the final frame. Looping back into
+            # a fresh pass here used to race the framework's own page-switch
+            # timer (driven by the same single-pass duration estimate), so a
+            # restarted scroll would get cut off partway through. Letting the
+            # framework switch pages on its own schedule avoids that glitch.
         visible = self.leaders_scroll.get_visible_portion()
         if visible:
             self.display_manager.image.paste(visible, (0, 0))
@@ -1460,7 +1464,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.goalies_item_gap * max(0, len(items) - 1) + self.goalies_element_gap * len(items))
             pps = (100.0 / self.goalies_frame_hold) * self.goalies_pixels_per_frame
-            secs = width / pps * 1.15 + 3.0
+            secs = width / pps * 1.15 + LOOP_HOLD_SECONDS
         self._goalies_dur_cache[key] = secs
         return secs
 
@@ -1513,9 +1517,11 @@ class HnaHockeyTickerPlugin(BasePlugin):
             if not self._goalies_cycle_complete:
                 self._goalies_cycle_complete = True
                 self._goalies_complete_at = now
-            elif now - self._goalies_complete_at >= LOOP_HOLD_SECONDS:
-                self.goalies_scroll.reset_scroll()
-                self._goalies_complete_at = now
+            # Once complete, hold frozen on the final frame. Looping back into
+            # a fresh pass here used to race the framework's own page-switch
+            # timer (driven by the same single-pass duration estimate), so a
+            # restarted scroll would get cut off partway through. Letting the
+            # framework switch pages on its own schedule avoids that glitch.
         visible = self.goalies_scroll.get_visible_portion()
         if visible:
             self.display_manager.image.paste(visible, (0, 0))
@@ -1919,7 +1925,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.standings_item_gap * max(0, len(items) - 1) + self.standings_element_gap * len(items))
             pps = (100.0 / self.standings_frame_hold) * self.standings_pixels_per_frame
-            secs = width / pps * 1.15 + 3.0
+            secs = width / pps * 1.15 + LOOP_HOLD_SECONDS
         if len(self._standings_dur_cache) > 8:
             self._standings_dur_cache.clear()
         self._standings_dur_cache[key] = secs
@@ -1978,9 +1984,11 @@ class HnaHockeyTickerPlugin(BasePlugin):
             if not self._standings_cycle_complete:
                 self._standings_cycle_complete = True
                 self._standings_complete_at = now
-            elif now - self._standings_complete_at >= LOOP_HOLD_SECONDS:
-                self.standings_scroll.reset_scroll()
-                self._standings_complete_at = now
+            # Once complete, hold frozen on the final frame. Looping back into
+            # a fresh pass here used to race the framework's own page-switch
+            # timer (driven by the same single-pass duration estimate), so a
+            # restarted scroll would get cut off partway through. Letting the
+            # framework switch pages on its own schedule avoids that glitch.
 
         visible = self.standings_scroll.get_visible_portion()
         if visible:
@@ -2324,7 +2332,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.teamleaders_item_gap * max(0, len(items) - 1) + self.teamleaders_element_gap * len(items))
             pps = (100.0 / self.teamleaders_frame_hold) * self.teamleaders_pixels_per_frame
-            secs = width / pps * 1.15 + 3.0
+            secs = width / pps * 1.15 + LOOP_HOLD_SECONDS
         self._teamleaders_dur_cache[key] = secs
         return secs
 
@@ -2377,9 +2385,11 @@ class HnaHockeyTickerPlugin(BasePlugin):
             if not self._teamleaders_cycle_complete:
                 self._teamleaders_cycle_complete = True
                 self._teamleaders_complete_at = now
-            elif now - self._teamleaders_complete_at >= LOOP_HOLD_SECONDS:
-                self.teamleaders_scroll.reset_scroll()
-                self._teamleaders_complete_at = now
+            # Once complete, hold frozen on the final frame. Looping back into
+            # a fresh pass here used to race the framework's own page-switch
+            # timer (driven by the same single-pass duration estimate), so a
+            # restarted scroll would get cut off partway through. Letting the
+            # framework switch pages on its own schedule avoids that glitch.
         visible = self.teamleaders_scroll.get_visible_portion()
         if visible:
             self.display_manager.image.paste(visible, (0, 0))
