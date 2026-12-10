@@ -177,7 +177,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self.cards_show_opp_records = bool(c.get("cards_show_opponent_records", True))
         self.cards_show_recent = bool(c.get("cards_show_recent", True))
         self.cards_show_upcoming = bool(c.get("cards_show_upcoming", True))
-        self.cards_max_duration = float(c.get("cards_max_duration_seconds", 180))
+        self.cards_max_duration = float(c.get("cards_max_duration_seconds", 600))
 
         # ---- leaders ----
         self.leaders_enabled = bool(c.get("leaders_enabled", True))
@@ -188,12 +188,12 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self.leaders_show_extra = bool(c.get("leaders_show_extra_stats", True))
         self.leaders_item_gap = int(c.get("leaders_item_gap", 40))
         self.leaders_element_gap = int(c.get("leaders_element_gap", 16))
-        self.leaders_frame_hold = max(1, min(10, int(c.get("leaders_frame_hold", 2))))
-        self.leaders_pixels_per_frame = max(0.1, min(5.0, float(c.get("leaders_pixels_per_frame", 1))))
-        self.leaders_max_duration = float(c.get("leaders_max_duration_seconds", 180))
+        self.leaders_frame_hold = max(1, min(10, int(c.get("leaders_frame_hold", 1))))
+        self.leaders_pixels_per_frame = max(0.1, min(5.0, float(c.get("leaders_pixels_per_frame", 1.2))))
+        self.leaders_max_duration = float(c.get("leaders_max_duration_seconds", 600))
         self.leaders_body_font = str(c.get("leaders_body_font", "") or "")
         self.leaders_rank_font = str(c.get("leaders_rank_font", "") or "")
-        self.leaders_only_divisions_playing_today = bool(c.get("leaders_only_divisions_playing_today", False))
+        self.leaders_only_divisions_playing_today = bool(c.get("leaders_only_divisions_playing_today", True))
         self.leaders_schedule_file = Path(c.get("leaders_schedule_file") or "/home/stevesavan/hna-feed/cards.json")
         self.leaders_schedule_rollover_minutes = int(c.get("leaders_day_rollover_minutes", 90))
 
@@ -206,8 +206,8 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self.standings_logo_trim = {str(x).lower() for x in (c.get("standings_logo_trim") or [])}
         self.standings_logo_sizes = {str(k).lower(): int(v) for k, v in (c.get("standings_logo_sizes") or {}).items()}
         self.standings_logo_max_w = int(c.get("standings_logo_max_width", 44))
-        self.standings_pixels_per_frame = max(0.1, min(5.0, float(c.get("standings_pixels_per_frame", 1))))
-        self.standings_frame_hold = max(1, min(10, int(c.get("standings_frame_hold", 2))))
+        self.standings_pixels_per_frame = max(0.1, min(5.0, float(c.get("standings_pixels_per_frame", 1.2))))
+        self.standings_frame_hold = max(1, min(10, int(c.get("standings_frame_hold", 1))))
         self.standings_show_records = bool(c.get("standings_show_records", True))
         self.standings_show_opp_records = bool(c.get("standings_show_opponent_records", True))
         self.standings_show_cfg = tuple(sorted(
@@ -218,10 +218,10 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self.standings_short_names = dict(STANDINGS_SHORT_NAMES)
         self.standings_short_names.update({str(k): str(v) for k, v in (c.get("standings_short_names") or {}).items()})
         self.standings_show_asof = bool(c.get("standings_show_as_of", True))
-        self.standings_only_divisions_playing_today = bool(c.get("standings_only_divisions_playing_today", False))
+        self.standings_only_divisions_playing_today = bool(c.get("standings_only_divisions_playing_today", True))
         self.standings_schedule_file = Path(c.get("standings_schedule_file") or "/home/stevesavan/hna-feed/cards.json")
         self.standings_schedule_rollover_minutes = int(c.get("standings_day_rollover_minutes", 90))
-        self.standings_max_duration = float(c.get("standings_max_duration_seconds", 180))
+        self.standings_max_duration = float(c.get("standings_max_duration_seconds", 600))
 
         # ---- team leaders ----
         self.teamleaders_enabled = bool(c.get("teamleaders_enabled", True))
@@ -232,12 +232,12 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self.teamleaders_show_extra = bool(c.get("teamleaders_show_extra_stats", True))
         self.teamleaders_item_gap = int(c.get("teamleaders_item_gap", 40))
         self.teamleaders_element_gap = int(c.get("teamleaders_element_gap", 16))
-        self.teamleaders_frame_hold = max(1, min(10, int(c.get("teamleaders_frame_hold", 2))))
-        self.teamleaders_pixels_per_frame = max(0.1, min(5.0, float(c.get("teamleaders_pixels_per_frame", 1))))
-        self.teamleaders_max_duration = float(c.get("teamleaders_max_duration_seconds", 180))
+        self.teamleaders_frame_hold = max(1, min(10, int(c.get("teamleaders_frame_hold", 1))))
+        self.teamleaders_pixels_per_frame = max(0.1, min(5.0, float(c.get("teamleaders_pixels_per_frame", 1.2))))
+        self.teamleaders_max_duration = float(c.get("teamleaders_max_duration_seconds", 600))
         self.teamleaders_body_font = str(c.get("teamleaders_body_font", "") or "")
         self.teamleaders_rank_font = str(c.get("teamleaders_rank_font", "") or "")
-        self.teamleaders_only_teams_playing_today = bool(c.get("teamleaders_only_teams_playing_today", False))
+        self.teamleaders_only_teams_playing_today = bool(c.get("teamleaders_only_teams_playing_today", True))
         self.teamleaders_schedule_file = Path(c.get("teamleaders_schedule_file") or "/home/stevesavan/hna-feed/cards.json")
         self.teamleaders_schedule_rollover_minutes = int(c.get("teamleaders_day_rollover_minutes", 90))
 
@@ -249,12 +249,12 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self.goalies_show_as_of = bool(c.get("goalies_show_as_of", True))
         self.goalies_item_gap = int(c.get("goalies_item_gap", 40))
         self.goalies_element_gap = int(c.get("goalies_element_gap", 16))
-        self.goalies_frame_hold = max(1, min(10, int(c.get("goalies_frame_hold", 2))))
-        self.goalies_pixels_per_frame = max(0.1, min(5.0, float(c.get("goalies_pixels_per_frame", 1))))
-        self.goalies_max_duration = float(c.get("goalies_max_duration_seconds", 180))
+        self.goalies_frame_hold = max(1, min(10, int(c.get("goalies_frame_hold", 1))))
+        self.goalies_pixels_per_frame = max(0.1, min(5.0, float(c.get("goalies_pixels_per_frame", 1.2))))
+        self.goalies_max_duration = float(c.get("goalies_max_duration_seconds", 600))
         self.goalies_body_font = str(c.get("goalies_body_font", "") or "")
         self.goalies_rank_font = str(c.get("goalies_rank_font", "") or "")
-        self.goalies_only_divisions_playing_today = bool(c.get("goalies_only_divisions_playing_today", False))
+        self.goalies_only_divisions_playing_today = bool(c.get("goalies_only_divisions_playing_today", True))
         self.goalies_schedule_file = Path(c.get("goalies_schedule_file") or "/home/stevesavan/hna-feed/cards.json")
         self.goalies_schedule_rollover_minutes = int(c.get("goalies_day_rollover_minutes", 90))
 
@@ -304,8 +304,8 @@ class HnaHockeyTickerPlugin(BasePlugin):
         yesterday_iso = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
         out = []
         for c in cards:
-            away_on = self.config.get("cards_show_team_" + (c.get("away_logo") or ""), True)
-            home_on = self.config.get("cards_show_team_" + (c.get("home_logo") or ""), True)
+            away_on = self.config.get("cards_show_team_" + (c.get("away_logo") or ""), False)
+            home_on = self.config.get("cards_show_team_" + (c.get("home_logo") or ""), False)
             if away_on or home_on:
                 out.append(c)
                 continue
@@ -618,7 +618,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.cards_item_gap * max(0, len(items) - 1) + self.cards_element_gap * len(items))
             pps = (100.0 / self.cards_frame_hold) * self.cards_pixels_per_frame
-            secs = width / pps * 1.15 + LOOP_HOLD_SECONDS
+            secs = width / pps * 1.10 + LOOP_HOLD_SECONDS
         if len(self._cards_dur_cache) > 8:
             self._cards_dur_cache.clear()
         self._cards_dur_cache[key] = secs
@@ -1042,7 +1042,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.leaders_item_gap * max(0, len(items) - 1) + self.leaders_element_gap * len(items))
             pps = (100.0 / self.leaders_frame_hold) * self.leaders_pixels_per_frame
-            secs = width / pps * 1.15 + LOOP_HOLD_SECONDS
+            secs = width / pps * 1.02 + LOOP_HOLD_SECONDS
         self._leaders_dur_cache[key] = secs
         return secs
 
@@ -1464,7 +1464,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.goalies_item_gap * max(0, len(items) - 1) + self.goalies_element_gap * len(items))
             pps = (100.0 / self.goalies_frame_hold) * self.goalies_pixels_per_frame
-            secs = width / pps * 1.15 + LOOP_HOLD_SECONDS
+            secs = width / pps * 1.02 + LOOP_HOLD_SECONDS
         self._goalies_dur_cache[key] = secs
         return secs
 
@@ -1925,7 +1925,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.standings_item_gap * max(0, len(items) - 1) + self.standings_element_gap * len(items))
             pps = (100.0 / self.standings_frame_hold) * self.standings_pixels_per_frame
-            secs = width / pps * 1.15 + LOOP_HOLD_SECONDS
+            secs = width / pps * 1.02 + LOOP_HOLD_SECONDS
         if len(self._standings_dur_cache) > 8:
             self._standings_dur_cache.clear()
         self._standings_dur_cache[key] = secs
@@ -2073,13 +2073,21 @@ class HnaHockeyTickerPlugin(BasePlugin):
         if not self.teamleaders_enabled:
             return []
         rows = self._teamleaders_data.get("teams") or []
-        out = []
         teams_today = self._teamleaders_teams_playing_today()
+        any_explicit_on = any(
+            self.config.get("teamleaders_show_team_" + self._slug(str(t.get("team", ""))), False)
+            for t in rows if isinstance(t, dict)
+        )
+        out = []
         for t in rows:
             if not isinstance(t, dict):
                 continue
             name = str(t.get("team", ""))
-            if not self.config.get("teamleaders_show_team_" + self._slug(name), True):
+            if not any_explicit_on:
+                if teams_today is None or name in teams_today:
+                    out.append(t)
+                continue
+            if not self.config.get("teamleaders_show_team_" + self._slug(name), False):
                 continue
             if teams_today is not None and name not in teams_today:
                 continue
@@ -2332,7 +2340,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.teamleaders_item_gap * max(0, len(items) - 1) + self.teamleaders_element_gap * len(items))
             pps = (100.0 / self.teamleaders_frame_hold) * self.teamleaders_pixels_per_frame
-            secs = width / pps * 1.15 + LOOP_HOLD_SECONDS
+            secs = width / pps * 1.02 + LOOP_HOLD_SECONDS
         self._teamleaders_dur_cache[key] = secs
         return secs
 
