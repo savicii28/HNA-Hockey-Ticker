@@ -819,10 +819,18 @@ class HnaHockeyTickerPlugin(BasePlugin):
             # restarted scroll would get cut off partway through. Letting the
             # framework switch pages on its own schedule avoids that glitch.
 
-        visible = self.cards_scroll.get_visible_portion()
-        if visible:
-            self.display_manager.image.paste(visible, (0, 0))
+        if self._cards_cycle_complete:
+            # Held frame: force a clean blank instead of whatever pixel
+            # column the scroll math lands on at the exact wrap boundary,
+            # so the hold never shows a sliver of the last logo.
+            blank = Image.new("RGB", (self.W, self.H), (0, 0, 0))
+            self.display_manager.image.paste(blank, (0, 0))
             self.display_manager.update_display()
+        else:
+            visible = self.cards_scroll.get_visible_portion()
+            if visible:
+                self.display_manager.image.paste(visible, (0, 0))
+                self.display_manager.update_display()
         self.cards_scroll.log_frame_rate()
 
     def _cards_get_display_duration(self) -> float:
@@ -1391,9 +1399,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
     def _leaders_display(self, force_clear: bool = False) -> None:
         self._leaders_load_data()
         if not self._leaders_any_players():
-            if self.leaders_enabled:
-                self._leaders_show_message("NO LEADERS DATA")
-            return
+            return False
         if not self.leaders_scroll.cached_image or force_clear:
             if not self._leaders_build_strip():
                 self._leaders_show_message("LEADERS ERROR")
@@ -1814,9 +1820,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
     def _goalies_display(self, force_clear: bool = False) -> None:
         self._goalies_load_data()
         if not self._goalies_any():
-            if self.goalies_enabled:
-                self._goalies_show_message("NO GOALIE DATA")
-            return
+            return False
         if not self.goalies_scroll.cached_image or force_clear:
             if not self._goalies_build_strip():
                 self._goalies_show_message("GOALIES ERROR")
@@ -2278,10 +2282,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
     def _standings_display(self, force_clear: bool = False) -> None:
         self._standings_load_cards()
         if not self._standings_shown_cards():
-            off = (not self.standings_enabled) or not any(v for k, v in self.standings_show_cfg if k != "standings_show_as_of")
-            if not off:
-                self._standings_show_message("NO STANDINGS")
-            return
+            return False
         if not self.standings_scroll.cached_image or force_clear:
             if not self._standings_build_strip():
                 self._standings_show_message("STANDINGS ERROR")
@@ -2699,9 +2700,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
     def _teamleaders_display(self, force_clear: bool = False) -> None:
         self._teamleaders_load_data()
         if not self._teamleaders_any_players():
-            if self.teamleaders_enabled:
-                self._teamleaders_show_message("NO LEADERS DATA")
-            return
+            return False
         if not self.teamleaders_scroll.cached_image or force_clear:
             if not self._teamleaders_build_strip():
                 self._teamleaders_show_message("LEADERS ERROR")
