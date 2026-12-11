@@ -1160,6 +1160,48 @@
      "title": "Enabled",
      "description": "Show the Team Schedule page (a team's full past results and upcoming games in one scroll)."
     },
+    "show_day_monday": {
+     "type": "boolean",
+     "default": true,
+     "title": "Show on Monday",
+     "description": "Display the Team Schedule page on Mondays."
+    },
+    "show_day_tuesday": {
+     "type": "boolean",
+     "default": true,
+     "title": "Show on Tuesday",
+     "description": "Display the Team Schedule page on Tuesdays."
+    },
+    "show_day_wednesday": {
+     "type": "boolean",
+     "default": true,
+     "title": "Show on Wednesday",
+     "description": "Display the Team Schedule page on Wednesdays."
+    },
+    "show_day_thursday": {
+     "type": "boolean",
+     "default": true,
+     "title": "Show on Thursday",
+     "description": "Display the Team Schedule page on Thursdays."
+    },
+    "show_day_friday": {
+     "type": "boolean",
+     "default": true,
+     "title": "Show on Friday",
+     "description": "Display the Team Schedule page on Fridays."
+    },
+    "show_day_saturday": {
+     "type": "boolean",
+     "default": true,
+     "title": "Show on Saturday",
+     "description": "Display the Team Schedule page on Saturdays."
+    },
+    "show_day_sunday": {
+     "type": "boolean",
+     "default": true,
+     "title": "Show on Sunday",
+     "description": "Display the Team Schedule page on Sundays."
+    },
     "show_team_alers": {
      "type": "boolean",
      "default": false,

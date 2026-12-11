@@ -367,6 +367,10 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self.tsched_frame_hold = max(1, min(10, int(c.get("tsched_frame_hold", 1))))
         self.tsched_pixels_per_frame = max(0.1, min(5.0, float(c.get("tsched_pixels_per_frame", 1.2))))
         self.tsched_max_duration = float(c.get("tsched_max_duration_seconds", 600))
+        self.tsched_days_enabled = tuple(
+            bool(c.get(f"tsched_show_day_{d}", True))
+            for d in ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+        )
 
         # Which display modes this plugin actually rotates through, based on
         # the per-section enabled toggles above. The core reads this
@@ -748,7 +752,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.cards_item_gap * max(0, len(items) - 1) + self.cards_element_gap * len(items))
             pps = (100.0 / self.cards_frame_hold) * self.cards_pixels_per_frame
-            secs = width / pps * 1.10 + LOOP_HOLD_SECONDS
+            secs = width / pps * 1.18 + LOOP_HOLD_SECONDS
         if len(self._cards_dur_cache) > 8:
             self._cards_dur_cache.clear()
         self._cards_dur_cache[key] = secs
@@ -883,8 +887,11 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self.tsched_scroll.clear_cache()
         return True
 
+    def _tsched_day_allowed(self) -> bool:
+        return self.tsched_days_enabled[time.localtime().tm_wday]
+
     def _tsched_shown_teams(self):
-        if not self.tsched_enabled:
+        if not self.tsched_enabled or not self._tsched_day_allowed():
             return []
         return [s for s in self._tsched_teams if self.config.get("tsched_show_team_" + s, False)]
 
@@ -929,7 +936,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.tsched_item_gap * max(0, len(items) - 1) + self.tsched_element_gap * len(items))
             pps = (100.0 / self.tsched_frame_hold) * self.tsched_pixels_per_frame
-            secs = width / pps * 1.02 + LOOP_HOLD_SECONDS
+            secs = width / pps * 1.18 + LOOP_HOLD_SECONDS
         if len(self._tsched_dur_cache) > 8:
             self._tsched_dur_cache.clear()
         self._tsched_dur_cache[key] = secs
@@ -965,9 +972,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
     def _tsched_display(self, force_clear: bool = False) -> None:
         self._tsched_load_data()
         if not self._tsched_shown_cards():
-            if self.tsched_enabled:
-                self._tsched_show_message("NO TEAM SCHEDULE")
-            return
+            return False
         if not self.tsched_scroll.cached_image or force_clear:
             if not self._tsched_build_strip():
                 self._tsched_show_message("SCHEDULE ERROR")
@@ -1365,7 +1370,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.leaders_item_gap * max(0, len(items) - 1) + self.leaders_element_gap * len(items))
             pps = (100.0 / self.leaders_frame_hold) * self.leaders_pixels_per_frame
-            secs = width / pps * 1.02 + LOOP_HOLD_SECONDS
+            secs = width / pps * 1.18 + LOOP_HOLD_SECONDS
         self._leaders_dur_cache[key] = secs
         return secs
 
@@ -1786,7 +1791,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.goalies_item_gap * max(0, len(items) - 1) + self.goalies_element_gap * len(items))
             pps = (100.0 / self.goalies_frame_hold) * self.goalies_pixels_per_frame
-            secs = width / pps * 1.02 + LOOP_HOLD_SECONDS
+            secs = width / pps * 1.18 + LOOP_HOLD_SECONDS
         self._goalies_dur_cache[key] = secs
         return secs
 
@@ -2246,7 +2251,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.standings_item_gap * max(0, len(items) - 1) + self.standings_element_gap * len(items))
             pps = (100.0 / self.standings_frame_hold) * self.standings_pixels_per_frame
-            secs = width / pps * 1.02 + LOOP_HOLD_SECONDS
+            secs = width / pps * 1.18 + LOOP_HOLD_SECONDS
         if len(self._standings_dur_cache) > 8:
             self._standings_dur_cache.clear()
         self._standings_dur_cache[key] = secs
@@ -2666,7 +2671,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             width = (self.W + sum(i.width for i in items)
                      + self.teamleaders_item_gap * max(0, len(items) - 1) + self.teamleaders_element_gap * len(items))
             pps = (100.0 / self.teamleaders_frame_hold) * self.teamleaders_pixels_per_frame
-            secs = width / pps * 1.02 + LOOP_HOLD_SECONDS
+            secs = width / pps * 1.18 + LOOP_HOLD_SECONDS
         self._teamleaders_dur_cache[key] = secs
         return secs
 
