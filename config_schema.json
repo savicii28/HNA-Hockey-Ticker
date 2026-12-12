@@ -34,7 +34,7 @@
     },
     "logo_dir": {
      "type": "string",
-     "default": "/home/stevesavan/hna-logos",
+     "default": "",
      "description": "Folder of team logo PNGs"
     },
     "item_gap": {
@@ -413,7 +413,7 @@
     },
     "logo_dir": {
      "type": "string",
-     "default": "/home/stevesavan/hna-logos",
+     "default": "",
      "description": "Folder of team logo PNGs"
     },
     "show_1": {
@@ -559,7 +559,7 @@
     },
     "logo_dir": {
      "type": "string",
-     "default": "/home/stevesavan/hna-logos",
+     "default": "",
      "description": "Folder of team logo PNGs"
     },
     "frame_hold": {
@@ -695,7 +695,7 @@
     },
     "logo_dir": {
      "type": "string",
-     "default": "/home/stevesavan/hna-logos",
+     "default": "",
      "description": "Folder of team logo PNGs"
     },
     "frame_hold": {

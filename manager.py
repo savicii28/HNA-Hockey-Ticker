@@ -268,6 +268,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self.cards_enabled = bool(c.get("cards_enabled", True))
         self.cards_data_file = Path(c.get("cards_data_file") or "/home/stevesavan/hna-feed/cards.json")
         self.cards_logo_dir = Path(c.get("cards_logo_dir") or str(DEFAULT_LOGO_DIR))
+        self.logger.warning(f"[DEBUG] cards_logo_dir resolved to: {self.cards_logo_dir} (glaciers.png mtime: {(self.cards_logo_dir / 'glaciers.png').stat().st_mtime if (self.cards_logo_dir / 'glaciers.png').exists() else 'MISSING'})")
         self.cards_item_gap = int(c.get("cards_item_gap", 40))
         self.cards_element_gap = int(c.get("cards_element_gap", 16))
         self.cards_logo_trim = {str(x).lower() for x in (c.get("cards_logo_trim") or [])}
