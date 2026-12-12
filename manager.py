@@ -715,7 +715,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self._cards_logos = self._cards_index_logos()
         items: List[Image.Image] = []
         if "hna" in self._cards_logos:
-            items.append(self._cards_full_height(self._cards_logo_tile("hna", "HNA", max(8, self.H - 4))))
+            items.append(self._cards_full_height(self._cards_logo_tile("hna", "HNA", round(self.H * 0.8), max_w=self.H * 3)))
         if self._cards_feed_blocked():
             try:
                 items.append(self._cards_blocked_card())
@@ -905,7 +905,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self._cards_logos = self._cards_index_logos()
         items: List[Image.Image] = []
         if "hna" in self._cards_logos:
-            items.append(self._cards_full_height(self._cards_logo_tile("hna", "HNA", max(8, self.H - 4))))
+            items.append(self._cards_full_height(self._cards_logo_tile("hna", "HNA", round(self.H * 0.8), max_w=self.H * 3)))
         for c in self._tsched_shown_cards():
             try:
                 items.append(self._cards_card_image(c))
