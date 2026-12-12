@@ -2203,7 +2203,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
         self._standings_rf = self._standings_pick_font(self.standings_rank_font_name, (27, 26, 28, 24, 20, 16, 12, 8))
         items: List[Image.Image] = []
         if "hna" in self._standings_logos:
-            items.append(self._standings_full_height(self._standings_logo_tile("hna", "HNA", max(8, self.H - 4))))
+            items.append(self._standings_full_height(self._standings_logo_tile("hna", "HNA", round(self.H * 0.8), max_w=self.H * 3)))
         if self._standings_feed_blocked():
             try:
                 items.append(self._standings_blocked_card())
