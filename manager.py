@@ -1128,7 +1128,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
             self.logger.warning("Could not read logo folder %s: %s", self.leaders_logo_dir, ex)
         return out
 
-    def _leaders_logo(self, key: str, name: str) -> Image.Image:
+    def _leaders_logo(self, key: str, name: str, max_w: int = 44) -> Image.Image:
         size = max(8, self.H - 4)
         path = self._leaders_logos.get((key or "").lower())
         if path:
@@ -1137,7 +1137,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
                 bb = im.getchannel("A").getbbox()
                 if bb:
                     im = im.crop(bb)
-                scale = min(44 / im.width, size / im.height)
+                scale = min(max_w / im.width, size / im.height)
                 im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
                 tile = Image.new("RGB", (im.width, self.H), (0, 0, 0))
                 tile.paste(im, (0, (self.H - im.height) // 2), im)
@@ -1239,7 +1239,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
     def _leaders_title_item(self, div: Dict[str, Any]) -> Image.Image:
         parts = []
         if "hna" in self._leaders_logos:
-            parts.append(self._leaders_logo("hna", "HNA"))
+            parts.append(self._leaders_logo("hna", "HNA", max_w=self.H * 3))
         label = str(div.get("title") or div.get("key") or "")
         parts.append(self._leaders_text_block([("DIV " + label, 8, WHITE), ("LEADERS", 8, WHITE)]))
         return self._leaders_row(parts)
