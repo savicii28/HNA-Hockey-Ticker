@@ -95,6 +95,7 @@ def _hex_to_rgb(h: str):
 
 TEAL = (0, 200, 180)
 FONT_FILE = Path(__file__).resolve().parents[2] / "assets" / "fonts" / "PressStart2P-Regular.ttf"
+DEFAULT_LOGO_DIR = Path(__file__).resolve().parent / "assets" / "logos"
 LOOP_HOLD_SECONDS = 1.0
 LEADERS_DIV_ORDER = ["1", "2A", "3A", "3B", "4A", "4B", "5A", "5B"]
 DIVISION_TITLE_OVERRIDES = {"2A": "2"}
@@ -266,7 +267,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
         # ---- cards ----
         self.cards_enabled = bool(c.get("cards_enabled", True))
         self.cards_data_file = Path(c.get("cards_data_file") or "/home/stevesavan/hna-feed/cards.json")
-        self.cards_logo_dir = Path(c.get("cards_logo_dir") or "/home/stevesavan/hna-logos")
+        self.cards_logo_dir = Path(c.get("cards_logo_dir") or str(DEFAULT_LOGO_DIR))
         self.cards_item_gap = int(c.get("cards_item_gap", 40))
         self.cards_element_gap = int(c.get("cards_element_gap", 16))
         self.cards_logo_trim = {str(x).lower() for x in (c.get("cards_logo_trim") or [])}
@@ -283,7 +284,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
         # ---- leaders ----
         self.leaders_enabled = bool(c.get("leaders_enabled", True))
         self.leaders_data_file = Path(c.get("leaders_data_file") or "/home/stevesavan/hna-feed/leaders.json")
-        self.leaders_logo_dir = Path(c.get("leaders_logo_dir") or "/home/stevesavan/hna-logos")
+        self.leaders_logo_dir = Path(c.get("leaders_logo_dir") or str(DEFAULT_LOGO_DIR))
         self.leaders_count = max(1, min(10, int(c.get("leaders_count", 5))))
         self.leaders_show_as_of = bool(c.get("leaders_show_as_of", True))
         self.leaders_show_extra = bool(c.get("leaders_show_extra_stats", True))
@@ -301,7 +302,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
         # ---- standings ----
         self.standings_enabled = bool(c.get("standings_enabled", True))
         self.standings_data_file = Path(c.get("standings_data_file") or "/home/stevesavan/hna-feed/standings.json")
-        self.standings_logo_dir = Path(c.get("standings_logo_dir") or "/home/stevesavan/hna-logos")
+        self.standings_logo_dir = Path(c.get("standings_logo_dir") or str(DEFAULT_LOGO_DIR))
         self.standings_item_gap = int(c.get("standings_item_gap", 40))
         self.standings_element_gap = int(c.get("standings_element_gap", 16))
         self.standings_logo_trim = {str(x).lower() for x in (c.get("standings_logo_trim") or [])}
@@ -327,7 +328,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
         # ---- team leaders ----
         self.teamleaders_enabled = bool(c.get("teamleaders_enabled", True))
         self.teamleaders_data_file = Path(c.get("teamleaders_data_file") or "/home/stevesavan/hna-feed/team-leaders.json")
-        self.teamleaders_logo_dir = Path(c.get("teamleaders_logo_dir") or "/home/stevesavan/hna-logos")
+        self.teamleaders_logo_dir = Path(c.get("teamleaders_logo_dir") or str(DEFAULT_LOGO_DIR))
         self.teamleaders_count = max(1, min(10, int(c.get("teamleaders_count", 5))))
         self.teamleaders_show_as_of = bool(c.get("teamleaders_show_as_of", True))
         self.teamleaders_show_extra = bool(c.get("teamleaders_show_extra_stats", True))
@@ -345,7 +346,7 @@ class HnaHockeyTickerPlugin(BasePlugin):
         # ---- goalies ----
         self.goalies_enabled = bool(c.get("goalies_enabled", True))
         self.goalies_data_file = Path(c.get("goalies_data_file") or "/home/stevesavan/hna-feed/goalies.json")
-        self.goalies_logo_dir = Path(c.get("goalies_logo_dir") or "/home/stevesavan/hna-logos")
+        self.goalies_logo_dir = Path(c.get("goalies_logo_dir") or str(DEFAULT_LOGO_DIR))
         self.goalies_count = max(1, min(10, int(c.get("goalies_count", 5))))
         self.goalies_show_as_of = bool(c.get("goalies_show_as_of", True))
         self.goalies_item_gap = int(c.get("goalies_item_gap", 40))
@@ -479,10 +480,9 @@ class HnaHockeyTickerPlugin(BasePlugin):
         if path:
             try:
                 im = Image.open(path).convert("RGBA")
-                if (key or "").lower() in self.cards_logo_trim:
-                    bb = im.getchannel("A").getbbox()
-                    if bb:
-                        im = im.crop(bb)
+                bb = im.getchannel("A").getbbox()
+                if bb:
+                    im = im.crop(bb)
                 scale = min(max_w / im.width, size / im.height)
                 im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
                 tile = Image.new("RGB", (im.width, size), (0, 0, 0))
@@ -1928,10 +1928,9 @@ class HnaHockeyTickerPlugin(BasePlugin):
         if path:
             try:
                 im = Image.open(path).convert("RGBA")
-                if (key or "").lower() in self.standings_logo_trim:
-                    bb = im.getchannel("A").getbbox()
-                    if bb:
-                        im = im.crop(bb)
+                bb = im.getchannel("A").getbbox()
+                if bb:
+                    im = im.crop(bb)
                 scale = min(max_w / im.width, size / im.height)
                 im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
                 tile = Image.new("RGB", (im.width, size), (0, 0, 0))
