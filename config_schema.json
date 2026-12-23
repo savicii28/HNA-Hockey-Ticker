@@ -480,7 +480,7 @@
      "type": "boolean",
      "default": true,
      "title": "Show As-Of",
-     "description": "End the strip with an AS OF card."
+     "description": "Show an as-of date if data has not refreshed within 24 hours."
     },
     "body_font": {
      "type": "string",
@@ -550,7 +550,7 @@
      "type": "boolean",
      "default": true,
      "title": "Show As-Of Date",
-     "description": "End the strip with the date the numbers were last updated."
+     "description": "Show an as-of date if data has not refreshed within 24 hours."
     },
     "data_file": {
      "type": "string",
@@ -686,7 +686,7 @@
      "type": "boolean",
      "default": true,
      "title": "Show As-Of Date",
-     "description": "End the strip with the date the numbers were last updated."
+     "description": "Show an as-of date if data has not refreshed within 24 hours."
     },
     "data_file": {
      "type": "string",
