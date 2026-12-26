@@ -795,8 +795,6 @@ class HnaHockeyTickerPlugin(BasePlugin):
             off = ((self._cards_mode == "hna_recent" and not self.cards_show_recent)
                    or (self._cards_mode == "hna_upcoming" and not self.cards_show_upcoming)
                    or not self.cards_enabled)
-            if not off:
-                self._cards_show_message("NO HNA GAMES")
             return
         if not self.cards_scroll.cached_image or force_clear:
             if not self._cards_build_strip():

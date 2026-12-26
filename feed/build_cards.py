@@ -13,6 +13,23 @@ SOURCES = [
 ]
 TZ = ZoneInfo("America/New_York")
 OUT = "/home/stevesavan/hna-feed/cards.json"
+CONFIG_PATH = "/home/stevesavan/LEDMatrix/config/config.json"
+
+def schedule_window_days():
+    """(days_back, days_ahead): how far to look for a team's last completed
+    game and next upcoming game. Configurable from the plugin's config UI
+    (Schedule section -> Days Back / Days Ahead); falls back to the
+    historical fixed 10-day window if the config can't be read or doesn't
+    set them yet."""
+    try:
+        with open(CONFIG_PATH) as cf:
+            cfg = json.load(cf)
+        sched = (cfg.get("hna-hockey-ticker") or {}).get("schedule") or {}
+        days_back = float(sched.get("days_back", 10))
+        days_ahead = float(sched.get("days_ahead", 10))
+        return days_back, days_ahead
+    except Exception:
+        return 10.0, 10.0
 SCORE = re.compile(r"^(.*?)\s*\((\d+)\)\s+at\s+(.*?)\s*\((\d+)\)\s*$")
 PLAIN = re.compile(r"^(.*?)\s+at\s+(.*?)\s*$")
 
@@ -241,17 +258,19 @@ def main():
     recs.update(standings_lookup())
     chosen = {}
     ALL_TEAMS = sorted({t for roster in ROSTERS.values() for t in roster})
-    WINDOW = timedelta(days=10)
+    days_back, days_ahead = schedule_window_days()
+    WINDOW_BACK = timedelta(days=days_back)
+    WINDOW_AHEAD = timedelta(days=days_ahead)
     for team in ALL_TEAMS:
         mine = [g for g in all_games if team.lower() in (g["away"].lower(), g["home"].lower())]
         past = [g for g in mine if is_past(g, now)]
         nxt = [g for g in mine if not is_past(g, now)]
-        if past and now - past[-1]["start"] <= WINDOW:
+        if past and now - past[-1]["start"] <= WINDOW_BACK:
             g = past[-1]
             g["status"] = status_of(g, now)
             g["recs"] = recs
             chosen[g["uid"]] = g
-        if nxt and nxt[0]["start"] - now <= WINDOW:
+        if nxt and nxt[0]["start"] - now <= WINDOW_AHEAD:
             g = nxt[0]
             g["status"] = status_of(g, now)
             g["recs"] = recs
@@ -281,6 +300,37 @@ def main():
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump({"updated": now.isoformat(), "cards": cards}, f, indent=2)
     os.replace(tmp, OUT)
+
+    # Full past+future schedule per team (not just nearest past/next game),
+    # for the "Team Schedule" display section. Reuses the same already-fetched
+    # all_games/recs -- no extra network calls.
+    FULL_OUT = OUT.replace("cards.json", "full_schedule.json")
+    full_teams = {}
+    for team in ALL_TEAMS:
+        mine = [g for g in all_games if team.lower() in (g["away"].lower(), g["home"].lower())]
+        team_cards = []
+        for g in sorted(mine, key=lambda g: g["start"]):
+            st = status_of(g, now)
+            local = g["start"].astimezone(TZ)
+            team_cards.append({
+                "uid": g["uid"], "status": st,
+                "away": g["away"], "home": g["home"],
+                "away_logo": slug(g["away"]), "home_logo": slug(g["home"]),
+                "away_score": g["a"], "home_score": g["h"],
+                "away_record": recs.get(g["away"].lower()), "home_record": recs.get(g["home"].lower()),
+                "away_tracked": True, "home_tracked": True,
+                "division": division_of(g["away"]) or division_of(g["home"]),
+                "divisions": sorted({d for d in (division_of(g["away"]), division_of(g["home"])) if d}),
+                "time": local.strftime("%-I:%M%p"), "date": local.strftime("%b %-d"),
+                "iso": local.strftime("%Y-%m-%d"), "date_short": local.strftime("%-m/%-d"), "location": g["loc"],
+            })
+        full_teams[slug(team)] = team_cards
+    tmp2 = FULL_OUT + ".tmp"
+    with open(tmp2, "w", encoding="utf-8") as f:
+        json.dump({"updated": now.isoformat(), "teams": full_teams}, f, indent=1)
+    os.replace(tmp2, FULL_OUT)
+    print("full_schedule written: %d teams" % len(full_teams))
+
     try:
         full_div_games = {k: [g for g in all_games if g["away"] in roster or g["home"] in roster] for k, roster in ROSTERS.items()}
         # standings.json is now owned by build_standings_live.py (scraped straight
